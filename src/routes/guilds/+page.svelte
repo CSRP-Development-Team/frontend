@@ -141,7 +141,7 @@
 		data.affiliates.then((value) => (affiliates = new Set(value)));
 	});
 
-	const official = new Set(['987798554972143728']);
+	const official = new Set(['1348059834993610752']);
 
 	const roles: Record<number, string> = {
 		3: 'Management',
