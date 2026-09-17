@@ -1,8 +1,8 @@
 {
 	"name": "erm-frontend",
 	"author": "Lezetho <git@lezetho.xyz>",
-	"description": "ERM's rewritten frontend, designed for open-source and self-hosting.",
-	"license": "LICENSE",
+	"description": "CSRP Moderation dashboard - an adaptation of ERM's open-source frontend.",
+	"license": "CC-BY-NC-SA-4.0",
 	"private": false,
 	"version": "4.0.0",
 	"type": "module",

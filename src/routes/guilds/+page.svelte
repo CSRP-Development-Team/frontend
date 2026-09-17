@@ -203,8 +203,8 @@
 />
 
 <Meta
-	title="Your Servers - ERM Systems"
-	description="Open the ERM dashboard for any Discord server you manage."
+	title="Your Servers - CSRP Moderation"
+	description="Open the CSRP Moderation dashboard for any Discord server you manage."
 />
 
 <section class="mx-auto max-w-350 px-6 py-16">
@@ -250,15 +250,6 @@
 					{cooldown ? `Refresh (${cooldown}s)` : 'Refresh'}
 				</button>
 			</form>
-
-			<a
-				href={utm(resolve('/invite'), 'guilds-header') as ResolvedPathname}
-				data-sveltekit-reload
-				class="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 pointer-coarse:py-3"
-			>
-				<Plus class="h-4 w-4" />
-				Add server
-			</a>
 		</div>
 	</div>
 
@@ -298,15 +289,15 @@
 		</p>
 	{:else if !list.length}
 		<div class="mt-10 rounded-xl border border-line bg-surface p-10 text-center">
-			<h2 class="text-xl font-semibold">No servers yet</h2>
-			<p class="mt-2 text-muted">You do not have access to any server using ERM.</p>
+			<h2 class="text-xl font-semibold">You don't have access to any CSRP Servers</h2>
+			<p class="mt-2 text-muted">You aren't in any CSRP Servers you have access to.</p>
 			<a
 				href={utm(resolve('/invite'), 'guilds-empty') as ResolvedPathname}
 				data-sveltekit-reload
 				class="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 pointer-coarse:py-3"
 			>
 				<Plus class="h-4 w-4" />
-				Invite ERM
+				Invite CSRP Moderation
 			</a>
 		</div>
 	{:else}

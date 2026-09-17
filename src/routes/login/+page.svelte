@@ -91,20 +91,20 @@
 	});
 </script>
 
-<Meta title="Sign in to ERM" description="Sign in with Discord to manage your ERM servers." />
+<Meta title="Sign in to CSRP Moderation" description="Sign in with Discord to manage your CSRP Moderation servers." />
 
 <div class="grid min-h-[calc(100vh-3.5rem)] lg:grid-cols-2">
 	<section class="flex flex-col items-center justify-center px-6 py-20">
 		<div class="w-full max-w-90">
 			<img
 				src="/branding/ERMred.svg"
-				alt="ERM"
+				alt="CSRP Moderation"
 				class="mx-auto h-20 w-auto"
 				width="80"
 				height="80"
 			/>
 
-			<h1 class="mt-10 text-center text-2xl font-semibold tracking-[-0.02em]">Sign in to ERM</h1>
+			<h1 class="mt-10 text-center text-2xl font-semibold tracking-[-0.02em]">Sign in to CSRP Moderation</h1>
 			<p class="mt-2 text-center text-sm text-muted">Continue with your Discord account.</p>
 
 			<form method="POST" onsubmit={() => (submitting = true)} class="relative mt-8">
@@ -205,7 +205,7 @@
 		<div class="relative flex h-full flex-col justify-end p-12">
 			<figure class="max-w-xl">
 				<blockquote class="text-xl leading-relaxed font-light text-balance">
-					&ldquo;Thanks to the help of ERM, we have been able to significantly improve our day to
+					&ldquo;Thanks to the help of CSRP Moderation, we have been able to significantly improve our day to
 					day operations. From game security which allows us to monitor and be alerted of unusual
 					activity in game, to their desktop application which grants staff the ability to quickly
 					run commands and improve our response times greatly.&rdquo;

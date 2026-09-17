@@ -6,7 +6,7 @@
 </script>
 
 <Meta
-	title="Discontinued - ERM Systems"
+	title="Discontinued - CSRP Moderation"
 	description="Themes have been discontinued for the time being."
 	noindex
 />

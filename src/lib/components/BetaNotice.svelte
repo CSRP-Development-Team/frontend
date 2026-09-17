@@ -52,7 +52,7 @@
 		<p class="mt-2 text-sm text-muted">
 			This panel is in beta testing. Please report all bugs to your superiors and use the
 			<a
-				href="https://ermbot.xyz"
+				href="https://moderation-dashboard.officialcaliforniastateroleplay.com"
 				class="font-semibold text-white underline underline-offset-2 transition-opacity hover:opacity-80"
 			>
 				original site

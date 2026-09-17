@@ -6,7 +6,7 @@
 </script>
 
 <Meta
-	title="Whitelabel - ERM Systems"
+	title="Whitelabel - CSRP Moderation"
 	description="Whitelabel is temporarily unavailable while we work on it."
 	noindex
 />

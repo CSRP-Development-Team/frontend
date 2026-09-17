@@ -456,7 +456,7 @@ export async function previewWave(
 
 	const preview = readPreview(reply.body);
 	if (!preview) {
-		return { message: 'ERM sent back a preview we could not read. Try again in a moment.' };
+		return { message: 'CSRP Moderation sent back a preview we could not read. Try again in a moment.' };
 	}
 
 	return { preview };
@@ -624,7 +624,7 @@ export async function saveShiftSnapshot(
 
 	const code = string(reply.body.code);
 	if (!code) {
-		return { message: 'ERM sent back a snapshot we could not read. Try again in a moment.' };
+		return { message: 'CSRP Moderation sent back a snapshot we could not read. Try again in a moment.' };
 	}
 
 	return { code };

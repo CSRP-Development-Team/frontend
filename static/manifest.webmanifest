@@ -1,6 +1,6 @@
 {
-	"name": "ERM Systems",
-	"short_name": "ERM",
+	"name": "CSRP Moderation",
+	"short_name": "CSRP Mod",
 	"description": "Manage staff, sessions, moderations, shifts and server activity from one dashboard.",
 	"id": "/",
 	"start_url": "/guilds",

@@ -1,18 +1,16 @@
-<p align="center">
-  <img src="https://github.com/ERM-Systems/ERM/blob/main/assets/ermlogo.png?raw=true" alt="ERM Bot Logo">
-</p>
+<h1 align="center">CSRP Moderation</h1>
 
-<h1 align="center">ERM | Emergency Response Management</h1>
+<p align="center">The moderation dashboard for California State Roleplay and its departments.</p>
 
-<p align="center">Emergency Response Management (ERM for short) is a bot designed for servers within the Roblox roleplay community. This repository contains all necessary information and resources for the bot. </p>
-
-This is the rewritten version of ERM's frontend, used for v4.0.0 and beyond. The purpose of open-sourcing this frontend was to allow all users who are interested in self-hosting ERM an opportunity to skip recreating the frontend (which, in my opinion is the worst part while developing), and instead skip to working on the backend (which is not open-source for various reasons).
+This is an adaptation of [ERM](https://github.com/ERM-Systems/ERM)'s open-source frontend (v4.0.0), rebranded and configured for CSRP. The backend it talks to is not open-source.
 
 ## Licensing
 
-ERM's frontend is licensed under the Attribution-NonCommercial-ShareAlike (CC BY-NC-SA) license. This license allows for the copy, distribution, and creation of adaptations of the material for non-commercial purposes, as long as proper attribution is given to the original creator and any adaptations are licensed under the same terms.
+This project is an adaptation of **ERM**, created by **ERM Systems**, used under the [Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. In accordance with the ShareAlike term, this adaptation is released under those same terms.
 
-[![License](https://licensebuttons.net/l/by-nc-sa/3.0/88x31.png)](https://top.gg/bot/978662093408591912)
+That license allows the copy, distribution and creation of adaptations of the material for non-commercial purposes, as long as proper attribution is given to the original creator and any adaptations are licensed under the same terms.
+
+[![License](https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 The CC BY-NC-SA license requires the following elements:
 

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Activity from '@lucide/svelte/icons/activity';
-	import BookOpen from '@lucide/svelte/icons/book-open';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Palette from '@lucide/svelte/icons/palette';
@@ -36,13 +35,7 @@
 		{
 			title: 'Resources',
 			links: [
-				{
-					label: 'Documentation',
-					href: 'https://docs.ermbot.xyz',
-					icon: BookOpen,
-					external: true
-				},
-				{ label: 'Invite ERM', href: resolve('/invite'), icon: Plus, reload: true },
+				{ label: 'Invite CSRP Moderation', href: resolve('/invite'), icon: Plus, reload: true },
 				{ label: 'Terms of Service', href: resolve('/terms'), icon: Scale },
 				{ label: 'Privacy Policy', href: resolve('/privacy'), icon: Lock }
 			]
@@ -102,9 +95,9 @@
 <footer class="border-t border-line">
 	<div class="mx-auto flex max-w-275 flex-col gap-10 px-6 py-12 md:flex-row md:gap-12">
 		<div class="flex flex-col gap-3 md:w-1/3">
-			<a href={resolve('/')} class="tap flex items-center gap-2" aria-label="ERM Systems">
+			<a href={resolve('/')} class="tap flex items-center gap-2" aria-label="CSRP Moderation">
 				<img src="/branding/ERMred.svg" alt="" class="h-6 w-6" />
-				<span class="font-semibold tracking-tight">ERM</span>
+				<span class="font-semibold tracking-tight">CSRP Moderation</span>
 			</a>
 			<p class="max-w-xs text-sm leading-relaxed text-muted">
 				The all-in-one approach to game moderation logging, shift logging, and more.
@@ -154,7 +147,22 @@
 		<div
 			class="mx-auto flex max-w-275 flex-col-reverse gap-3 px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
 		>
-			<p class="text-sm text-muted">&copy; {year} ERM Systems. All rights reserved.</p>
+			<p class="text-sm leading-relaxed text-muted">
+				&copy; {year} CSRP Moderation. Frontend based on
+				<a
+					href="https://github.com/ERM-Systems/ERM"
+					target="_blank"
+					rel="noreferrer"
+					class="underline underline-offset-2 transition-colors hover:text-white">ERM</a
+				>
+				by ERM Systems, used under
+				<a
+					href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+					target="_blank"
+					rel="license noreferrer"
+					class="underline underline-offset-2 transition-colors hover:text-white">CC BY-NC-SA 4.0</a
+				>.
+			</p>
 
 			<a
 				href={resolve('/status')}

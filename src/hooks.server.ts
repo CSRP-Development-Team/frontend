@@ -13,9 +13,9 @@ import {
 const guardedPaths = ['/guilds', '/settings', '/billing'];
 const guardedGuildRoutes = /^\/\d{17,20}\/(dashboard|panel)(\/|$)/;
 
-const summary = `# ERM Systems
+const summary = `# CSRP Moderation
 
-ERM gives roleplay communities the tools to manage staff, sessions, moderations, shifts, logs, and server activity from one clean dashboard.
+CSRP Moderation gives roleplay communities the tools to manage staff, sessions, moderations, shifts, logs, and server activity from one clean dashboard.
 
 ## Pages
 
@@ -23,10 +23,6 @@ ERM gives roleplay communities the tools to manage staff, sessions, moderations,
 - /guilds lists the servers you can manage.
 - /status reports live service health.
 - /{guildID}/server is a public live view of a linked ER:LC server.
-
-## Documentation
-
-https://docs.ermbot.xyz
 `;
 
 const analytics =
@@ -43,8 +39,7 @@ const legacyPaths: Record<string, string> = {
 	'/themes': '/discontinued',
 	'/pricing': '/',
 	'/payment': '/billing',
-	'/payment/callback': '/billing',
-	'/staff-docs': 'https://docs.ermbot.xyz'
+	'/payment/callback': '/billing'
 };
 
 function legacyTarget(pathname: string): string {

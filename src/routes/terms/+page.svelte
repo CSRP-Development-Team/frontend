@@ -3,10 +3,10 @@
 	import Meta from '$lib/components/Meta.svelte';
 
 	const description =
-		'The terms of service governing your use of the ERM Systems bot, dashboard and website.';
+		'The terms of service governing your use of the CSRP Moderation bot, dashboard and website.';
 </script>
 
-<Meta title="Terms of Service - ERM Systems" {description} />
+<Meta title="Terms of Service - CSRP Moderation" {description} />
 
 <section class="relative overflow-hidden">
 	<div
@@ -33,7 +33,7 @@
 		<h2>1. Definitions</h2>
 		<ul>
 			<li>
-				"Service" refers to Emergency Response Management's bot, website, and related services
+				"Service" refers to CSRP Moderation's bot, website, and related services
 			</li>
 			<li>"User" means any individual or entity using the Service</li>
 			<li>"Content" includes text, images, data, or other materials</li>

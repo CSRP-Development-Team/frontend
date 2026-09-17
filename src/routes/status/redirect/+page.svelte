@@ -10,7 +10,7 @@
 			seconds -= 1;
 			if (seconds <= 0) {
 				clearInterval(timer);
-				location.href = 'https://status.ermbot.xyz';
+				location.href = 'https://moderation-dashboard.officialcaliforniastateroleplay.com/status';
 			}
 		}, 1000);
 
@@ -18,10 +18,10 @@
 	});
 </script>
 
-<Meta title="Status - ERM Systems" noindex />
+<Meta title="Status - CSRP Moderation" noindex />
 
 <section class="mx-auto flex min-h-[70vh] max-w-130 flex-col justify-center px-6 text-center">
-	<h1 class="text-3xl font-bold tracking-[-0.03em]">You're leaving ERM Systems</h1>
+	<h1 class="text-3xl font-bold tracking-[-0.03em]">You're leaving CSRP Moderation</h1>
 
 	<p class="mt-4 text-muted">
 		Redirecting you to our status page in {seconds}
@@ -29,11 +29,11 @@
 	</p>
 
 	<a
-		href="https://status.ermbot.xyz"
+		href="https://moderation-dashboard.officialcaliforniastateroleplay.com/status"
 		rel="noopener"
 		class="mx-auto mt-8 flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition-opacity hover:opacity-90 pointer-coarse:py-3"
 	>
-		status.ermbot.xyz
+		moderation-dashboard.officialcaliforniastateroleplay.com/status
 		<ExternalLink class="h-4 w-4" />
 	</a>
 </section>

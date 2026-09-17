@@ -13,8 +13,8 @@
 </script>
 
 <Meta
-	title="Features - ERM Systems"
-	description="Every system ERM runs for your community, from live moderation to staff quotas. Open any one to see how it works."
+	title="Features - CSRP Moderation"
+	description="Every system CSRP Moderation runs for your community, from live moderation to staff quotas. Open any one to see how it works."
 />
 
 <section class="relative overflow-hidden">
@@ -29,7 +29,7 @@
 			Everything you need to be the best.
 		</h1>
 		<p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance text-muted">
-			Every system ERM runs for your community, from live moderation to staff quotas. Open any one
+			Every system CSRP Moderation runs for your community, from live moderation to staff quotas. Open any one
 			to see how it works.
 		</p>
 
@@ -39,7 +39,7 @@
 				data-sveltekit-reload
 				class="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-white/85"
 			>
-				Invite ERM
+				Invite CSRP Moderation
 			</a>
 			<a
 				href={resolve('/guilds')}
@@ -65,7 +65,7 @@
 				{#if feature.image}
 					<enhanced:img
 						src={feature.image}
-						alt="{feature.title} in the ERM dashboard"
+						alt="{feature.title} in the CSRP Moderation dashboard"
 						class="w-full rounded-lg"
 						loading={i === 0 ? 'eager' : 'lazy'}
 					/>
@@ -114,7 +114,7 @@
 		</h2>
 
 		<p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance text-muted">
-			That is three of them. Everything else ERM runs for your community is set up from the same
+			That is three of them. Everything else CSRP Moderation runs for your community is set up from the same
 			dashboard, and more of it will be shown here soon.
 		</p>
 
@@ -124,7 +124,7 @@
 				data-sveltekit-reload
 				class="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-white/85"
 			>
-				Invite ERM
+				Invite CSRP Moderation
 			</a>
 			<a
 				href={resolve('/guilds')}

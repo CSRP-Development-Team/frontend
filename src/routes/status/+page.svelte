@@ -74,8 +74,8 @@
 </script>
 
 <Meta
-	title="Shard Status - ERM Systems"
-	description="Live shard health and uptime for the ERM Systems bot."
+	title="Shard Status - CSRP Moderation"
+	description="Live shard health and uptime for the CSRP Moderation bot."
 />
 
 <section class="mx-auto max-w-350 px-6 py-16">
@@ -94,7 +94,7 @@
 		</a>
 	</div>
 
-	<p class="mt-3 text-muted">Live latency for every shard ERM is running.</p>
+	<p class="mt-3 text-muted">Live latency for every shard CSRP Moderation is running.</p>
 
 	<div class="mt-10 grid items-start gap-6 lg:grid-cols-[1fr_320px]">
 		{#if loading}

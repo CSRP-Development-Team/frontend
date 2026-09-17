@@ -1,6 +1,6 @@
 # erm-frontend / erm
 
-ERM's SvelteKit 5 rewrite (v4). The git repo root is `erm-frontend/`; all app code and `package.json` live in `erm/`. Run every command from `erm/`.
+CSRP Moderation's SvelteKit 5 rewrite (v4). The git repo root is `erm-frontend/`; all app code and `package.json` live in `erm/`. Run every command from `erm/`.
 
 ## Commands
 

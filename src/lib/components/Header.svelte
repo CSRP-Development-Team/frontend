@@ -24,8 +24,7 @@
 
 	const links: { label: string; href: ResolvedPathname }[] = [
 		{ label: 'Dashboard', href: resolve('/guilds') },
-		{ label: 'Features', href: resolve('/features') },
-		{ label: 'Whitelabel', href: resolve('/whitelabel') }
+		{ label: 'Features', href: resolve('/features') }
 	];
 
 	const current = $derived(page.url.pathname);
@@ -167,8 +166,8 @@
 	<div
 		class="pointer-events-auto mx-auto flex h-14 items-center gap-4 border bg-bg/40 backdrop-blur-xl transition-[max-width,padding,border-color,box-shadow] duration-300 ease-out pointer-coarse:bg-bg pointer-coarse:backdrop-blur-none {shell}"
 	>
-		<a href={resolve('/')} class="tap shrink-0" aria-label="ERM Systems">
-			<img src="/branding/ERMred.svg" alt="ERM" class="h-6 w-6" />
+		<a href={resolve('/')} class="tap shrink-0" aria-label="CSRP Moderation">
+			<img src="/branding/ERMred.svg" alt="CSRP Moderation" class="h-6 w-6" />
 		</a>
 
 		<span class="hidden h-5 w-px bg-white/12 md:block"></span>
@@ -351,7 +350,7 @@
 		transition:fly={{ x: 320, duration: 250, opacity: 1 }}
 	>
 		<div class="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
-			<img src="/branding/ERMred.svg" alt="ERM" class="h-6 w-6" />
+			<img src="/branding/ERMred.svg" alt="CSRP Moderation" class="h-6 w-6" />
 			<button
 				type="button"
 				onclick={() => (open = false)}
