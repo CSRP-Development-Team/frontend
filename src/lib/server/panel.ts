@@ -565,6 +565,7 @@ export interface MapPlayer {
 
 export interface Positions {
 	players: MapPlayer[];
+	total: number;
 	fetchedAt: number;
 	scanning: boolean;
 	status: LiveStatus;
@@ -581,6 +582,7 @@ export async function loadPositions(token: string, guildId: string): Promise<Pos
 
 		return {
 			players: [],
+			total: 0,
 			fetchedAt: Date.now(),
 			scanning: false,
 			status,
@@ -603,6 +605,7 @@ export async function loadPositions(token: string, guildId: string): Promise<Pos
 			flagged: raw.Flagged === true,
 			flagReason: text(raw.FlagReason)
 		})),
+		total: num(reply.body.Total),
 		fetchedAt: Date.now(),
 		scanning: reply.body.Scanning === true,
 		status: 'ok',

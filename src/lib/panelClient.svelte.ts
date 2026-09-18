@@ -79,6 +79,7 @@ export function blankSnapshot(): Snapshot {
 		todo: { open: [], done: [] },
 		positions: {
 			players: [],
+			total: 0,
 			fetchedAt: 0,
 			scanning: false,
 			status: 'unavailable',
