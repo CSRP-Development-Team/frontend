@@ -291,14 +291,6 @@
 		<div class="mt-10 rounded-xl border border-line bg-surface p-10 text-center">
 			<h2 class="text-xl font-semibold">You don't have access to any CSRP Servers</h2>
 			<p class="mt-2 text-muted">You aren't in any CSRP Servers you have access to.</p>
-			<a
-				href={utm(resolve('/invite'), 'guilds-empty') as ResolvedPathname}
-				data-sveltekit-reload
-				class="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 pointer-coarse:py-3"
-			>
-				<Plus class="h-4 w-4" />
-				Invite CSRP Moderation
-			</a>
 		</div>
 	{:else}
 		<div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -35,13 +35,6 @@
 
 		<div class="mt-10 flex flex-wrap justify-center gap-3">
 			<a
-				href={utm(resolve('/invite'), 'features-hero') as ResolvedPathname}
-				data-sveltekit-reload
-				class="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-white/85"
-			>
-				Invite CSRP Moderation
-			</a>
-			<a
 				href={resolve('/guilds')}
 				class="rounded-lg border border-line bg-surface px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/8"
 			>
@@ -119,13 +112,6 @@
 		</p>
 
 		<div class="mt-10 flex flex-wrap justify-center gap-3">
-			<a
-				href={utm(resolve('/invite'), 'features-cta') as ResolvedPathname}
-				data-sveltekit-reload
-				class="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-white/85"
-			>
-				Invite CSRP Moderation
-			</a>
 			<a
 				href={resolve('/guilds')}
 				class="rounded-lg border border-line bg-surface px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/8"
