@@ -1,18 +1,21 @@
 export const mapSize = 3121;
 
-// 0,0 is the centre of the official map image, confirmed by the terrain
-// bounding box sitting on the image centre.
-export const mapOrigin = mapSize / 2;
-
-// Pixels per location unit. The API docs give no conversion, only that the
-// images are 3121 square and centred on the origin, so this is measured: the
-// docs' worked example puts -420, 275 in postal 403, which sits about 675
-// pixels left of centre and 375 below it. That gives roughly 1.5, and the two
-// axes disagree enough that it wants confirming against a known position.
-export const mapScale = 1.5;
-
+// Measured against live data, not the API docs. The docs say "0, 0 is the
+// centre of the map", but a player reporting x 1961, z 1090 was in postal 908,
+// whose label sits at pixel 1910, 1055 on the official image. That is the same
+// point within a postal's width, so the values are already pixel coordinates
+// on the 3121 square image with the origin at its top left corner.
+//
+// Treating them as centred, with or without a scale, put dots off the image
+// entirely, which is what the docs' wording leads you to.
 export function mapPercent(value: number): number {
-	return ((mapOrigin + value * mapScale) / mapSize) * 100;
+	return (value / mapSize) * 100;
+}
+
+// Anything outside the image means the coordinate system is not what was
+// measured here, which is worth showing rather than drawing off screen.
+export function onMap(x: number, z: number): boolean {
+	return x >= 0 && x <= mapSize && z >= 0 && z <= mapSize;
 }
 
 // One colour per ER:LC team, so a dot says which side someone is on at a
