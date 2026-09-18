@@ -30,6 +30,7 @@
 	import Pane from '$lib/components/panel/Pane.svelte';
 	import ToDo from '$lib/components/panel/ToDo.svelte';
 	import MapPane from '$lib/components/panel/Map.svelte';
+	import MapPlayerCard from '$lib/components/panel/MapPlayerCard.svelte';
 	import Players from '$lib/components/panel/Players.svelte';
 	import Punish from '$lib/components/panel/Punish.svelte';
 	import ServerCard from '$lib/components/panel/ServerCard.svelte';
@@ -396,36 +397,6 @@
 	const serverSlot = $derived(layout.order.indexOf('server'));
 
 	const shown = $derived(layout.order.map((id) => views[id]));
-
-	const playerCommands: { label: string; command: string }[] = [
-		{ label: 'Go to', command: 'teleport' },
-		{ label: 'Bring', command: 'bring' },
-		{ label: 'Heal', command: 'heal' },
-		{ label: 'Wanted', command: 'wanted' },
-		{ label: 'Jail', command: 'jail' },
-		{ label: 'Kick', command: 'kick' },
-		{ label: 'Ban', command: 'ban' }
-	];
-
-	const playerOptions = $derived.by(() => {
-		const player = playerMenu?.player;
-		if (!player) return [];
-
-		return playerCommands
-			.filter((entry) => entry.command !== 'ban' || panel.canBan)
-			.map((entry, index) => ({
-				label: `${entry.label} ${player.name}`,
-				icon: entry.command === 'ban' ? Gavel : UserCog,
-				divider: index === playerCommands.length - (panel.canBan ? 2 : 1),
-				action: () =>
-					panel.act(`${entry.command}:${player.id}`, {
-						action: 'player',
-						command: entry.command,
-						username: player.name,
-						playerId: player.id
-					})
-			}));
-	});
 
 	const todoHint = $derived.by(() => {
 		const open = panel.snapshot.todo.open.length;
@@ -860,8 +831,14 @@
 	<Menu x={menu.x} y={menu.y} items={options} close={() => (menu = null)} />
 {/if}
 
-{#if playerMenu && playerOptions.length}
-	<Menu x={playerMenu.x} y={playerMenu.y} items={playerOptions} close={() => (playerMenu = null)} />
+{#if playerMenu}
+	<MapPlayerCard
+		{panel}
+		player={playerMenu.player}
+		x={playerMenu.x}
+		y={playerMenu.y}
+		close={() => (playerMenu = null)}
+	/>
 {/if}
 
 <Dock {panel} {now} documentation={panelOptions.documentation} />
