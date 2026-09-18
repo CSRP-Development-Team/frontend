@@ -24,6 +24,10 @@ CSRP Moderation's SvelteKit 5 rewrite (v4). The git repo root is `erm-frontend/`
 - `VITE_INTERNAL_URL` — REQUIRED; base URL of the closed backend. Every server fetch goes to `${VITE_INTERNAL_URL}/...`. Missing it makes features silently 404/return null.
 - `BACKEND_PUBLIC_URL` — overrides `VITE_INTERNAL_URL` for the OAuth redirect and some settings when set.
 - `ENVIRONMENT` — feature gate: `'staging'` switches the session cookie to `authTokenStaging`; `'affiliates'` 404s the sitemap routes and toggles affiliates UI.
+- `VERIFY_SECRET` — shared secret with the ROBLOX verify API (`~/verify-api`). `src/lib/server/verify.ts` HMACs the
+  authenticated Discord id with it so the API's `/login` can tell a real dashboard request from a forged one. Must match
+  the API's `VERIFY_SECRET`; without it the settings Link button reports that linking is unavailable.
+- `VERIFY_URL` — base URL of that API. Optional, defaults to `https://robloxverify.officialcaliforniastateroleplay.com`.
 - `TURNSTILE_SECRET_KEY` + `PUBLIC_TURNSTILE_SITE_KEY` (login captcha), optional `BODY_SIZE_LIMIT`, `UMAMI_SCRIPT_URL`/`UMAMI_WEBSITE_ID` (`%analytics%` placeholder replaced in `hooks.server.ts`).
 
 ## Architecture

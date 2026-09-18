@@ -1,5 +1,6 @@
 import { env } from '$env/dynamic/private';
 import { TtlCache } from './cache';
+import { readJson } from './json';
 import { noteUnauthorized } from './session';
 
 export interface DiscordProfile {
@@ -158,7 +159,7 @@ async function fetchGuildList<T>(
 			return null;
 		}
 
-		return read((await response.json()) as Record<string, unknown>);
+		return read((await readJson(response)) as Record<string, unknown>);
 	} catch (error) {
 		console.warn(`${path} failed:`, error);
 		return null;

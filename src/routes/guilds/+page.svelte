@@ -141,7 +141,7 @@
 		data.affiliates.then((value) => (affiliates = new Set(value)));
 	});
 
-	const official = new Set(['1348059834993610752']);
+	const official = new Set(['965829463512330260']);
 
 	const roles: Record<number, string> = {
 		3: 'Management',
@@ -368,7 +368,7 @@
 								<span
 									class="rounded-full border border-[#5799ef]/25 bg-[#5799ef]/10 px-2 py-0.5 text-[11px] font-semibold text-[#5799ef]"
 								>
-									Official
+									CSRP Main Server
 								</span>
 							{:else if affiliates.has(guild.id)}
 								<span

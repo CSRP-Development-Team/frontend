@@ -41,25 +41,14 @@
 
 	const explanation = $derived(data.error ? (explanations[data.error] ?? fallback) : null);
 
-	const retryUrl = $derived.by(() => {
-		if (!data.state) return '';
-
-		const url = new URL('https://verify.ermbot.xyz/login');
-		url.searchParams.set('state', data.state);
-		if (data.staging) url.searchParams.set('staging', 'true');
-		if (data.affiliates) url.searchParams.set('affiliates', 'true');
-
-		return url.toString();
-	});
-
 	$effect(() => {
-		if (data.panel) window.close();
+		if (data.panel && !data.error) window.close();
 	});
 </script>
 
 <svelte:head><title>Verified - CSRP Moderation</title></svelte:head>
 
-{#if data.panel}
+{#if data.panel && !explanation}
 	<section class="mx-auto max-w-150 px-6 py-28 text-center">
 		<p class="text-muted">You can close this window.</p>
 	</section>
@@ -90,9 +79,9 @@
 			{/if}
 
 			<div class="mt-6 flex flex-col gap-2">
-				{#if retryUrl}
+				{#if data.retryUrl}
 					<a
-						href={retryUrl}
+						href={data.retryUrl}
 						rel="external"
 						class="flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 pointer-coarse:py-3"
 					>

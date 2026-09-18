@@ -25,7 +25,7 @@
 			void user.then((value) =>
 				toast(value ? `Signed in as ${value.username}, welcome in!` : 'Signed in', 'success')
 			);
-			beta?.show();
+		//	beta?.show();
 		},
 		logout: () => toast('Logged out successfully, see you soon!', 'success'),
 		error: () => toast('Failed to login, try again later.', 'error')

@@ -1,4 +1,5 @@
 import { env } from '$env/dynamic/private';
+import { retryUrl } from '$lib/server/verify';
 import type { PageServerLoad } from './$types';
 
 export interface RobloxUser {
@@ -27,12 +28,17 @@ async function lookup(fetcher: typeof fetch, username: string): Promise<RobloxUs
 
 export const load: PageServerLoad = ({ fetch, url }) => {
 	const username = url.searchParams.get('username') ?? '';
+	const panel = url.searchParams.get('panel') === 'true';
 
 	return {
 		username,
 		error: url.searchParams.get('error') ?? '',
-		state: url.searchParams.get('state') ?? '',
-		panel: url.searchParams.get('panel') === 'true',
+		panel,
+		retryUrl: retryUrl(
+			url.searchParams.get('state') ?? '',
+			url.searchParams.get('sig') ?? '',
+			panel
+		),
 		staging: env.ENVIRONMENT === 'staging',
 		affiliates: env.ENVIRONMENT === 'affiliates',
 		roblox: username ? lookup(fetch, username) : null

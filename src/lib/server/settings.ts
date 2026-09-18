@@ -32,6 +32,7 @@ import {
 } from '$lib/verification';
 import { revokeSession } from './session';
 import { TtlCache } from './cache';
+import { readJson } from './json';
 
 interface Reply {
 	ok: boolean;
@@ -70,7 +71,7 @@ async function call(
 			signal: AbortSignal.timeout(timeout)
 		});
 
-		const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+		const body = ((await readJson(response).catch(() => ({}))) ?? {}) as Record<string, unknown>;
 		if (!response.ok) {
 			console.warn(`${path} responded ${response.status}: ${JSON.stringify(body)}`);
 			if (response.status === 401) revokeSession(token);

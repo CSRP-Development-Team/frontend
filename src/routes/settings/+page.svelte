@@ -144,13 +144,12 @@
 	}
 
 	function link() {
-		const url = new URL('https://verify.ermbot.xyz/login');
-		url.searchParams.set('state', data.profile.discordId);
-		url.searchParams.set('panel', 'true');
-		if (data.staging) url.searchParams.set('staging', 'true');
-		if (data.affiliates) url.searchParams.set('affiliates', 'true');
+		if (!data.verifyUrl) {
+			toast('ROBLOX linking is unavailable right now, try again later.', 'error');
+			return;
+		}
 
-		const popup = window.open(url, 'roblox-link', 'width=600,height=700');
+		const popup = window.open(data.verifyUrl, 'roblox-link', 'width=600,height=700');
 		if (!popup) {
 			toast('Allow popups to link your ROBLOX account.', 'error');
 			return;

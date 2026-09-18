@@ -13,6 +13,7 @@ import {
 	unlinkRoblox,
 	type Preferences
 } from '$lib/server/user';
+import { verifyUrl } from '$lib/server/verify';
 import type { Actions, PageServerLoad } from './$types';
 
 export type { Preferences } from '$lib/server/user';
@@ -36,6 +37,7 @@ export const load: PageServerLoad = async ({ cookies, depends, locals, url }) =>
 		preferences,
 		staging: env.ENVIRONMENT === 'staging',
 		affiliates: env.ENVIRONMENT === 'affiliates',
+		verifyUrl: verifyUrl(user.discordId, true),
 		stats: getStats(token, { days: 365 }),
 		roblox: getRoblox(token)
 	};
