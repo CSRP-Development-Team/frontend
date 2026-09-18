@@ -94,6 +94,13 @@
 
 	const flagged = $derived(positions.players.filter((player) => player.flagged));
 
+	const empty = $derived.by(() => {
+		if (positions.players.length) return '';
+		if (!positions.total) return 'Nobody is in the server right now.';
+
+		return `${positions.total} in game, but ER:LC sent no position for any of them.`;
+	});
+
 	function colour(player: MapPlayer): string {
 		if (player.flagged) return flagColour;
 		return teamColours[player.team] ?? '#94a3b8';
@@ -113,7 +120,7 @@
 		</select>
 
 		<span class="text-xs text-muted">
-			{positions.players.length} placed
+			{positions.players.length} of {positions.total} placed
 			{#if flagged.length}
 				<span class="ml-1 font-semibold text-yellow-300">- {flagged.length} flagged</span>
 			{/if}
@@ -167,9 +174,9 @@
 				onpointermove={move}
 				onpointerup={up}
 				onpointercancel={up}
-				class="relative flex-1 touch-none overflow-hidden {dragging
-					? 'cursor-grabbing'
-					: 'cursor-grab'}"
+				class="relative w-full touch-none overflow-hidden {full
+					? 'flex-1'
+					: 'aspect-square'} {dragging ? 'cursor-grabbing' : 'cursor-grab'}"
 			>
 				<div class="absolute inset-0 flex items-center justify-center">
 					<!-- The dots are placed as a percentage of this box, so it has to be
@@ -206,6 +213,16 @@
 						{/each}
 					</div>
 				</div>
+
+				{#if empty}
+					<div class="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+						<p
+							class="max-w-xs rounded-lg border border-line bg-bg/85 px-4 py-3 text-center text-sm text-muted"
+						>
+							{empty}
+						</p>
+					</div>
+				{/if}
 			</div>
 		</svelte:boundary>
 
