@@ -623,7 +623,7 @@
 
 				<Row
 					label="Teleport distance"
-					description="Map units a player can cross between two scans without a teleport command explaining it. Flashes them yellow on the map."
+					description="Map units a player can cross in one 15 second scan without a teleport command explaining it. Ordinary driving is around 650 and the whole map is 3121 across. Flashes them yellow on the map."
 				>
 					<Input
 						type="number"

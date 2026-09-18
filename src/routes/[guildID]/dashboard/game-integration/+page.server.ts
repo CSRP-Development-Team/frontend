@@ -228,7 +228,7 @@ function read(raw: Record<string, unknown>): GameIntegration {
 		rdm_panel_managed: bool(erlc.rdm_panel_managed),
 		sniper_distance: Math.max(0, num(erlc.sniper_distance, 250)),
 		sniper_repeats: Math.min(10, Math.max(1, num(erlc.sniper_repeats, 2))),
-		teleport_distance: Math.max(0, num(erlc.teleport_distance, 400)),
+		teleport_distance: Math.max(0, num(erlc.teleport_distance, 1500)),
 		calibration: bool(erlc.calibration),
 		welcome_message: text(erlc.welcome_message).slice(0, 500),
 		unrealistic_items_whitelist: numbers(erlc.unrealistic_items_whitelist),

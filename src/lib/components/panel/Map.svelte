@@ -23,6 +23,15 @@
 	let full = $state(false);
 	let dragging = $state(false);
 	let moved = $state(false);
+	let frameWidth = $state(0);
+	let frameHeight = $state(0);
+
+	// The largest square that fits, so the image never stretches and the dots
+	// stay in step with it.
+	const side = $derived(Math.max(0, Math.min(frameWidth, frameHeight)));
+
+	// Dots keep a constant on screen size as the map is zoomed.
+	const dotSize = $derived(Math.max(5, 14 / zoom));
 	let origin = { x: 0, y: 0, offsetX: 0, offsetY: 0 };
 
 	const zoomLimits = { min: 1, max: 6 };
@@ -174,17 +183,20 @@
 				onpointermove={move}
 				onpointerup={up}
 				onpointercancel={up}
+				bind:clientWidth={frameWidth}
+				bind:clientHeight={frameHeight}
 				class="relative w-full touch-none overflow-hidden {full
 					? 'flex-1'
 					: 'aspect-square'} {dragging ? 'cursor-grabbing' : 'cursor-grab'}"
 			>
 				<div class="absolute inset-0 flex items-center justify-center">
-					<!-- The dots are placed as a percentage of this box, so it has to be
-					     exactly the image and nothing else. A square that fits keeps the
-					     two in step whatever shape the pane is. -->
+					<!-- Dots are placed as a percentage of this box, so it has to be
+					     exactly the image and nothing else. The side is measured rather
+					     than left to aspect-ratio, which does not shrink a box that has
+					     been given a definite width. -->
 					<div
 						class="relative origin-center transition-transform duration-75"
-						style="aspect-ratio: 1; width: 100%; max-height: 100%; transform: translate({offset.x}%, {offset.y}%) scale({zoom})"
+						style="width: {side}px; height: {side}px; transform: translate({offset.x}%, {offset.y}%) scale({zoom})"
 					>
 						<img
 							src="/api/map/{variant}"
@@ -202,11 +214,11 @@
 									choose(player, event);
 								}}
 								title="{player.name}{player.postal ? ` - postal ${player.postal}` : ''}"
-								style="left: {percent(player.x)}%; top: {percent(player.z)}%; --dot: {colour(
-									player
-								)}; width: {14 / zoom}px; height: {14 / zoom}px"
-								class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/50 bg-(--dot) {player.flagged
-									? 'animate-pulse ring-2 ring-yellow-300/70'
+								style="left: {percent(player.x)}%; top: {percent(
+									player.z
+								)}%; background-color: {colour(player)}; width: {dotSize}px; height: {dotSize}px"
+								class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/60 shadow-sm shadow-black/50 {player.flagged
+									? 'animate-pulse ring-2 ring-yellow-300/80'
 									: ''}"
 								aria-label="{player.name}, {player.team}"
 							></button>
