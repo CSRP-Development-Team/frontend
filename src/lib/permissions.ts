@@ -94,7 +94,8 @@ export const enforcedPanelActions = new Set([
 	'priority.update',
 	'request.ack',
 	'request.ackAll',
-	'assistance.request'
+	'assistance.request',
+	'todo.resolve'
 ]);
 
 export function panelPermissionKey(action: string, playerCommand: string): string {

@@ -9,6 +9,7 @@
 	import Gavel from '@lucide/svelte/icons/gavel';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
+	import ListTodo from '@lucide/svelte/icons/list-todo';
 	import Server from '@lucide/svelte/icons/server';
 	import Settings2 from '@lucide/svelte/icons/settings-2';
 	import ShieldPlus from '@lucide/svelte/icons/shield-plus';
@@ -26,6 +27,7 @@
 	import Moderations from '$lib/components/panel/Moderations.svelte';
 	import OnDuty from '$lib/components/panel/OnDuty.svelte';
 	import Pane from '$lib/components/panel/Pane.svelte';
+	import ToDo from '$lib/components/panel/ToDo.svelte';
 	import Players from '$lib/components/panel/Players.svelte';
 	import Punish from '$lib/components/panel/Punish.svelte';
 	import ServerCard from '$lib/components/panel/ServerCard.svelte';
@@ -196,9 +198,9 @@
 		dragging = edge;
 	}
 
-	const edgeSlots = { left: 0, split: 1, shelf: 3 } as const;
+	const edgeSlots = { left: 0, split: 1, shelf: 3, shelf2: 4 } as const;
 
-	type Edge = 'left' | 'right' | 'split' | 'shelf';
+	type Edge = 'left' | 'right' | 'split' | 'shelf' | 'shelf2';
 
 	function edgeValue(edge: Edge): number {
 		if (edge === 'right') return layout.right;
@@ -219,11 +221,17 @@
 		if (!dragging) return;
 		event.preventDefault();
 
-		if (dragging === 'split' || dragging === 'shelf') {
+		if (dragging === 'split' || dragging === 'shelf' || dragging === 'shelf2') {
 			const box = (dragging === 'split' ? centre : side)?.getBoundingClientRect();
 			if (!box?.height) return;
 
-			setEdge(dragging as Edge, ((event.clientY - box.top) / box.height) * 100);
+			const travelled = ((event.clientY - box.top) / box.height) * 100;
+
+			// The lower handle sits below the pane above it, so its own share is
+			// whatever is left once that pane's height is taken off.
+			const offset = dragging === 'shelf2' ? layout.sizes[layout.order[3]] : 0;
+
+			setEdge(dragging as Edge, travelled - offset);
 			return;
 		}
 
@@ -375,6 +383,11 @@
 
 	const shown = $derived(layout.order.map((id) => views[id]));
 
+	const todoHint = $derived.by(() => {
+		const open = panel.snapshot.todo.open.length;
+		return open ? `${open} waiting` : 'All clear';
+	});
+
 	const share = (value: number) => `--share: ${value}%`;
 
 	const paneHeights: Record<PaneId, string> = {
@@ -382,7 +395,8 @@
 		punish: '',
 		logs: 'max-h-180',
 		shift: 'max-h-125',
-		tabs: ''
+		tabs: '',
+		todo: 'max-h-150'
 	};
 
 	function fit(height: number) {
@@ -514,6 +528,17 @@
 		>
 			<ShiftCard {panel} {now} shiftTypes={panelOptions.shiftTypes} />
 		</Pane>
+	{:else if id === 'todo'}
+		<Pane
+			title="To Do"
+			icon={ListTodo}
+			hint={todoHint}
+			drag={handle('todo')}
+			grow
+			loading={!panel.ready}
+		>
+			<ToDo {panel} {now} />
+		</Pane>
 	{/if}
 {/snippet}
 
@@ -613,7 +638,7 @@
 			</div>
 		{/if}
 
-		{#if shown[3] || shown[4]}
+		{#if shown[3] || shown[4] || shown[5]}
 			<button
 				type="button"
 				aria-label="Resize the right column"
@@ -652,7 +677,7 @@
 					</div>
 				{/if}
 
-				{#if shown[3] && shown[4]}
+				{#if shown[3] && (shown[4] || shown[5])}
 					<button
 						type="button"
 						aria-label="Resize the lower right panel"
@@ -678,11 +703,46 @@
 						ondragover={allow}
 						ondragenter={() => hover(4)}
 						ondrop={settle}
+						style={share(layout.sizes[layout.order[4]])}
 						class="flex shrink-0 flex-col {paneHeights[
 							layout.order[4]
-						]} lg:max-h-none lg:min-h-42 lg:flex-1 {slotClass(4)}"
+						]} lg:max-h-none lg:min-h-42 {shown[5] ? 'lg:h-(--share)' : 'lg:flex-1'} {slotClass(4)}"
 					>
 						{@render pane(layout.order[4])}
+					</div>
+				{/if}
+
+				{#if shown[4] && shown[5]}
+					<button
+						type="button"
+						aria-label="Resize the bottom right panel"
+						onpointerdown={() => grab('shelf2')}
+						onkeydown={(event) => {
+							if (event.key === 'ArrowUp') nudge('shelf2', -2);
+							if (event.key === 'ArrowDown') nudge('shelf2', 2);
+						}}
+						class="group hidden h-1.5 shrink-0 cursor-row-resize items-center justify-center rounded-full transition-colors hover:bg-white/10 lg:flex {dragging ===
+						'shelf2'
+							? 'bg-red-500/60'
+							: ''}"
+					>
+						<span class="h-0.5 w-10 rounded-full bg-line transition-colors group-hover:bg-white/30"
+						></span>
+					</button>
+				{/if}
+
+				{#if shown[5]}
+					<div
+						role="group"
+						data-pane={layout.order[5]}
+						ondragover={allow}
+						ondragenter={() => hover(5)}
+						ondrop={settle}
+						class="flex shrink-0 flex-col {paneHeights[
+							layout.order[5]
+						]} lg:max-h-none lg:min-h-42 lg:flex-1 {slotClass(5)}"
+					>
+						{@render pane(layout.order[5])}
 					</div>
 				{/if}
 			</div>

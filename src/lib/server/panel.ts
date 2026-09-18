@@ -300,6 +300,7 @@ export interface Snapshot {
 	moderations: Moderation[];
 	priorities: Priority[];
 	requests: StaffRequest[];
+	todo: Todo;
 }
 
 const usernameTtl = 6 * 60 * 60_000;
@@ -477,6 +478,75 @@ export async function loadVehicleRestrictions(token: string, guildId: string): P
 		: [];
 }
 
+export interface TodoResolution {
+	action: string;
+	byId: string;
+	byUsername: string;
+	at: number;
+}
+
+export interface TodoItem {
+	id: string;
+	source: 'todo' | 'request' | 'priority';
+	kind: string;
+	subject: { id: string; name: string; avatar: string };
+	detail: string;
+	payload: Record<string, unknown>;
+	createdAt: number;
+	deadlineAt: number;
+	defaultAction: string;
+	actions: string[];
+	status: string;
+	resolution: TodoResolution | null;
+}
+
+export interface Todo {
+	open: TodoItem[];
+	done: TodoItem[];
+}
+
+function readTodoItem(raw: Record<string, unknown>): TodoItem {
+	const subject = (raw.subject ?? {}) as Record<string, unknown>;
+	const resolution = raw.resolution as Record<string, unknown> | null | undefined;
+	const source = text(raw.source, 'todo');
+
+	return {
+		id: text(raw.id),
+		source: (source === 'request' || source === 'priority' ? source : 'todo') as TodoItem['source'],
+		kind: text(raw.kind, 'todo'),
+		subject: {
+			id: text(subject.id),
+			name: text(subject.name, 'Unknown'),
+			avatar: text(subject.avatar)
+		},
+		detail: text(raw.detail),
+		payload: (raw.payload ?? {}) as Record<string, unknown>,
+		createdAt: num(raw.created_at),
+		deadlineAt: num(raw.deadline_at),
+		defaultAction: text(raw.default_action, 'dismiss'),
+		actions: Array.isArray(raw.actions) ? raw.actions.map((entry) => String(entry)) : [],
+		status: text(raw.status, 'open'),
+		resolution: resolution
+			? {
+					action: text(resolution.action),
+					byId: text(resolution.by_id),
+					byUsername: text(resolution.by_username, 'a staff member'),
+					at: num(resolution.at)
+				}
+			: null
+	};
+}
+
+export async function loadTodo(token: string, guildId: string): Promise<Todo> {
+	const reply = await call(token, `/${guildId}/GetTodo`);
+	if (!reply || reply.status !== 200) return { open: [], done: [] };
+
+	return {
+		open: list(reply.body.open).map(readTodoItem),
+		done: list(reply.body.done).map(readTodoItem)
+	};
+}
+
 export async function getSnapshot(
 	token: string,
 	guildId: string,
@@ -484,17 +554,17 @@ export async function getSnapshot(
 ): Promise<Snapshot> {
 	if (!logCache.stale(guildId)?.length) await refreshLogs(token, guildId).catch(() => null);
 
-	const [server, shifts, myShift, myHistory, moderations, priorities, requests] = await Promise.all(
-		[
+	const [server, shifts, myShift, myHistory, moderations, priorities, requests, todo] =
+		await Promise.all([
 			loadServer(token, guildId),
 			loadShifts(token, guildId),
 			loadMyShift(token, guildId),
 			loadMyHistory(token, guildId, discordId),
 			loadModerations(token, guildId),
 			loadPriorities(token, guildId),
-			loadRequests(token, guildId)
-		]
-	);
+			loadRequests(token, guildId),
+			loadTodo(token, guildId)
+		]);
 
 	return {
 		server,
@@ -505,7 +575,8 @@ export async function getSnapshot(
 		myHistory,
 		moderations,
 		priorities,
-		requests
+		requests,
+		todo
 	};
 }
 

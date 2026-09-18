@@ -7,6 +7,7 @@ import {
 	getRollbackPremortem,
 	getRollbackProgress,
 	getServerInformation,
+	getCalibration,
 	getServerLink,
 	getSettings,
 	group,
@@ -83,11 +84,21 @@ export interface GameIntegration {
 	rdm_mentionables: string[];
 	rdm_threshold: number;
 	rdm_window: number;
+	rdm_panel_managed: boolean;
+	sniper_distance: number;
+	sniper_repeats: number;
+	calibration: boolean;
 	welcome_message: string;
 	unrealistic_items_whitelist: number[];
 	automatic_shifts: { enabled: boolean; shift_type: string };
 	remote_commands: { webhook_channel: string };
-	kick_timer: { enabled: boolean; time: number; punishment: string };
+	kick_timer: {
+		enabled: boolean;
+		time: number;
+		punishment: string;
+		panel_managed: boolean;
+		decision_seconds: number;
+	};
 	weather: { sync_time: boolean; sync_weather: boolean; location: string };
 	avatar_check: {
 		enabled: boolean;
@@ -213,6 +224,10 @@ function read(raw: Record<string, unknown>): GameIntegration {
 		rdm_mentionables: ids(erlc.rdm_mentionables),
 		rdm_threshold: Math.max(2, num(erlc.rdm_threshold) || 4),
 		rdm_window: Math.max(5, num(erlc.rdm_window) || 20),
+		rdm_panel_managed: bool(erlc.rdm_panel_managed),
+		sniper_distance: Math.max(0, num(erlc.sniper_distance, 250)),
+		sniper_repeats: Math.min(10, Math.max(1, num(erlc.sniper_repeats, 2))),
+		calibration: bool(erlc.calibration),
 		welcome_message: text(erlc.welcome_message).slice(0, 500),
 		unrealistic_items_whitelist: numbers(erlc.unrealistic_items_whitelist),
 		automatic_shifts: {
@@ -223,7 +238,9 @@ function read(raw: Record<string, unknown>): GameIntegration {
 		kick_timer: {
 			enabled: bool(timer.enabled),
 			time: Math.max(0, num(timer.time, 1800)),
-			punishment: text(timer.punishment) === 'ban' ? 'ban' : 'kick'
+			punishment: text(timer.punishment) === 'kick' ? 'kick' : 'ban',
+			panel_managed: bool(timer.panel_managed),
+			decision_seconds: Math.min(600, Math.max(15, num(timer.decision_seconds, 120)))
 		},
 		weather: {
 			sync_time: bool(weather.sync_time),
@@ -298,7 +315,8 @@ export const load: PageServerLoad = async (event) => {
 		lastEvent: num(hook.last_event_ts),
 		link,
 		server: link?.linked ? getServerInformation(token, guild.id) : Promise.resolve(null),
-		weather: getWeather(settings.weather.location)
+		weather: getWeather(settings.weather.location),
+		calibration: settings.calibration ? getCalibration(token, guild.id) : Promise.resolve(null)
 	};
 };
 

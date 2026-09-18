@@ -9,6 +9,7 @@ import {
 	loadRequests,
 	loadServer,
 	loadShifts,
+	loadTodo,
 	refreshLogs
 } from './panel';
 
@@ -19,6 +20,7 @@ export const sections = [
 	'moderations',
 	'priorities',
 	'requests',
+	'todo',
 	'mine',
 	'status',
 	'announcement'
@@ -54,10 +56,20 @@ const debounceDelay = 700;
 const serverInterval = 10_000;
 const logInterval = 60_000;
 const restInterval = 60_000;
+// Countdowns run in the browser, but a missed frame must not outlive a deadline.
+const todoInterval = 20_000;
 const retryFloor = 5_000;
 const retryCeiling = 60_000;
 
-const shared: Section[] = ['server', 'logs', 'shifts', 'moderations', 'priorities', 'requests'];
+const shared: Section[] = [
+	'server',
+	'logs',
+	'shifts',
+	'moderations',
+	'priorities',
+	'requests',
+	'todo'
+];
 
 const triggers: Record<string, Section[]> = {
 	createModeration: ['moderations'],
@@ -67,11 +79,13 @@ const triggers: Record<string, Section[]> = {
 	endShift: ['shifts', 'mine'],
 	toggleBreak: ['shifts', 'mine'],
 	voidShift: ['shifts', 'mine'],
-	newPriority: ['priorities'],
-	priorityUpdated: ['priorities'],
-	priorityDeleted: ['priorities'],
-	newStaffRequest: ['requests'],
-	newAssistanceRequest: ['requests']
+	newPriority: ['priorities', 'todo'],
+	priorityUpdated: ['priorities', 'todo'],
+	priorityDeleted: ['priorities', 'todo'],
+	newStaffRequest: ['requests', 'todo'],
+	newAssistanceRequest: ['requests', 'todo'],
+	todoRaised: ['todo'],
+	todoResolved: ['todo']
 };
 
 const guilds = new Map<string, Guild>();
@@ -101,6 +115,7 @@ async function build(guild: Guild, guildId: string, section: Section): Promise<u
 	if (section === 'shifts') return loadShifts(key, guildId);
 	if (section === 'moderations') return loadModerations(key, guildId);
 	if (section === 'priorities') return loadPriorities(key, guildId);
+	if (section === 'todo') return loadTodo(key, guildId);
 
 	return loadRequests(key, guildId);
 }
@@ -258,6 +273,7 @@ function start(guild: Guild, guildId: string) {
 	guild.timers = [
 		setInterval(() => void refresh(guild, guildId, 'server').catch(() => null), serverInterval),
 		setInterval(() => void refresh(guild, guildId, 'logs').catch(() => null), logInterval),
+		setInterval(() => void refresh(guild, guildId, 'todo').catch(() => null), todoInterval),
 		setInterval(() => {
 			for (const section of ['shifts', 'moderations', 'priorities', 'requests'] as Section[]) {
 				void refresh(guild, guildId, section).catch(() => null);

@@ -10,7 +10,8 @@ import type {
 	PanelOptions,
 	Priority,
 	Shift,
-	Snapshot
+	Snapshot,
+	Todo
 } from './server/panel';
 import type { PanelServer, StaffRequest } from './server/panel';
 
@@ -23,6 +24,7 @@ export const streamSections = [
 	'moderations',
 	'priorities',
 	'requests',
+	'todo',
 	'mine',
 	'status',
 	'announcement'
@@ -71,7 +73,8 @@ export function blankSnapshot(): Snapshot {
 		myHistory: [],
 		moderations: [],
 		priorities: [],
-		requests: []
+		requests: [],
+		todo: { open: [], done: [] }
 	};
 }
 
@@ -202,6 +205,27 @@ export class Panel {
 			this.snapshot.requests = requests;
 			if (fresh.length)
 				this.#alert('New staff request', 'A member is asking for staff assistance.');
+		} else if (section === 'todo') {
+			const todo = data as Todo;
+
+			// Staff calls and priorities raise their own alerts already, so only
+			// what this queue owns is announced here.
+			const fresh = this.#arrivals(
+				section,
+				todo.open.filter((item) => item.source === 'todo').map((item) => item.id)
+			);
+
+			this.snapshot.todo = todo;
+
+			if (fresh.length) {
+				const urgent = todo.open.find((item) => item.id === fresh[0] && item.deadlineAt > 0);
+				this.#alert(
+					urgent ? 'Action needed now' : 'New To Do item',
+					urgent
+						? `${urgent.subject.name} needs a decision before the timer runs out.`
+						: 'Something is waiting on staff.'
+				);
+			}
 		} else if (section === 'logs') {
 			const logs = data as { entries: LogEntry[]; issues: LogKind[] };
 			this.snapshot.logs = logs.entries;

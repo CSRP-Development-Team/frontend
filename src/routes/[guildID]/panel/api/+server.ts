@@ -338,6 +338,25 @@ const commands: Record<string, Command> = {
 		}
 	},
 
+	'todo.resolve': {
+		run: (access, body) => {
+			const id = str(body.id);
+			const action = str(body.todoAction);
+
+			if (!id) return Promise.resolve(bad('Unknown item.'));
+			if (!['dismiss', 'complete', 'kick', 'ban'].includes(action)) {
+				return Promise.resolve(bad('Unknown action.'));
+			}
+
+			return forward(
+				access,
+				`/${access.guildId}/ResolveTodo/${encodeURIComponent(id)}`,
+				{ method: 'POST', body: JSON.stringify({ action }) },
+				action === 'dismiss' ? 'Item dismissed.' : 'Item handled.'
+			);
+		}
+	},
+
 	'request.ackAll': {
 		run: async (access, body) => {
 			const ids = (Array.isArray(body.ids) ? body.ids.map(str) : []).filter(Boolean).slice(0, 50);

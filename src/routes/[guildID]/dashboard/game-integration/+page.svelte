@@ -30,7 +30,7 @@
 	import SaveBar from '$lib/components/settings/SaveBar.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
 	import Switch from '$lib/components/Switch.svelte';
-	import type { ServerInformation } from '$lib/server/settings';
+	import type { Calibration, ServerInformation } from '$lib/server/settings';
 	import type { Weather } from '$lib/server/weather';
 	import { teamNames } from '$lib/settings';
 	import { editable } from '$lib/settingsForm.svelte';
@@ -44,12 +44,24 @@
 
 	let linked = $state(untrack(() => data.link?.linked ?? false));
 	let server = $state<ServerInformation | null | undefined>(undefined);
+	let calibration = $state<Calibration | null>(null);
 
 	$effect(() => {
 		const incoming = data.server;
 		let active = true;
 
 		incoming.then((value) => active && (server = value));
+
+		return () => {
+			active = false;
+		};
+	});
+
+	$effect(() => {
+		const incoming = data.calibration;
+		let active = true;
+
+		incoming.then((value) => active && (calibration = value));
 
 		return () => {
 			active = false;
@@ -576,6 +588,85 @@
 			<Row label="RDM window" description="The time those kills have to happen within.">
 				<Input type="number" min={5} bind:value={form.value.rdm_window} suffix="seconds" />
 			</Row>
+
+			<Row
+				label="Answer RDM from the panel"
+				description="Raise each burst on the panel's To Do list as well, with kick and ban on it."
+			>
+				<Switch bind:checked={form.value.rdm_panel_managed} label="Panel RDM" />
+			</Row>
+
+			<div
+				class="divide-y divide-line transition-opacity {form.value.rdm_panel_managed
+					? ''
+					: 'pointer-events-none opacity-50'}"
+				inert={!form.value.rdm_panel_managed}
+			>
+				<Row
+					label="Sniper distance"
+					description="Map units between killer and victim that no normal weapon could cross."
+				>
+					<Input
+						type="number"
+						min={0}
+						bind:value={form.value.sniper_distance}
+						suffix="map units"
+					/>
+				</Row>
+
+				<Row
+					label="Sniper repeats"
+					description="How many long range kills it takes before an alert is raised."
+				>
+					<Input type="number" min={1} max={10} bind:value={form.value.sniper_repeats} suffix="kills" />
+				</Row>
+
+				<Row
+					label="Calibration mode"
+					description="Record how far players move and how far apart kills happen, so the numbers above can be set from real data."
+				>
+					<Switch bind:checked={form.value.calibration} label="Calibration mode" />
+				</Row>
+			</div>
+
+			{#if form.value.rdm_panel_managed}
+				<div class="px-6 py-5">
+					<Callout>
+						The whole map is about 3121 units across, so a sniper distance of 250 is roughly 8% of
+						it. That default is a placeholder: turn calibration mode on, run a normal session, then
+						set it from what was actually observed.
+					</Callout>
+
+					{#if calibration}
+						<div class="mt-4 grid gap-3 sm:grid-cols-2">
+							{#each [{ label: 'Movement per 15s', data: calibration.movement }, { label: 'Distance between killer and victim', data: calibration.kill_distance }] as row (row.label)}
+								<div class="rounded-xl border border-line bg-white/5 p-4">
+									<p class="text-sm font-semibold">{row.label}</p>
+									{#if row.data?.samples}
+										<p class="mt-2 text-xs text-muted">
+											{row.data.samples} samples
+										</p>
+										<dl class="mt-2 grid grid-cols-4 gap-2 text-center">
+											{#each ['p50', 'p90', 'p95', 'p99'] as key (key)}
+												<div>
+													<dt class="text-xs text-muted">{key}</dt>
+													<dd class="text-sm font-semibold tabular-nums">
+														{row.data[key as 'p50' | 'p90' | 'p95' | 'p99']}
+													</dd>
+												</div>
+											{/each}
+										</dl>
+									{:else}
+										<p class="mt-2 text-xs text-muted">
+											Nothing recorded yet. Turn calibration mode on and run a session.
+										</p>
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/if}
 		</div>
 	</Card>
 
@@ -617,7 +708,7 @@
 
 	<Card
 		title="Kick Timer"
-		description="Punish players who leave and rejoin your server too quickly."
+		description="Punish a kicked player who comes straight back to your server."
 	>
 		{#snippet action()}
 			<Switch bind:checked={form.value.kick_timer.enabled} label="Kick timer" />
@@ -629,14 +720,51 @@
 				: 'pointer-events-none opacity-50'}"
 			inert={!form.value.kick_timer.enabled}
 		>
-			<Row label="Minimum time" description="How long a player has to stay before leaving is fine.">
+			<Row
+				label="Rejoin window"
+				description="How soon after a kick a player coming back still counts."
+			>
 				<Input type="number" min={60} bind:value={form.value.kick_timer.time} suffix="seconds" />
 			</Row>
 
-			<Row label="Punishment" description="What happens to a player who leaves too early.">
+			<Row label="Punishment" description="What happens to a player who comes straight back.">
 				<Select options={kickPunishments} bind:value={form.value.kick_timer.punishment} />
 			</Row>
+
+			<Row
+				label="Let staff decide first"
+				description="Put it on the panel's To Do list with a countdown instead of punishing immediately."
+			>
+				<Switch bind:checked={form.value.kick_timer.panel_managed} label="Staff decide" />
+			</Row>
+
+			<div
+				class="transition-opacity {form.value.kick_timer.panel_managed
+					? ''
+					: 'pointer-events-none opacity-50'}"
+				inert={!form.value.kick_timer.panel_managed}
+			>
+				<Row
+					label="Decision time"
+					description="How long staff get before the punishment runs on its own."
+				>
+					<Input
+						type="number"
+						min={15}
+						max={600}
+						bind:value={form.value.kick_timer.decision_seconds}
+						suffix="seconds"
+					/>
+				</Row>
+			</div>
 		</div>
+
+		{#if form.value.kick_timer.enabled && form.value.kick_timer.panel_managed}
+			<Callout>
+				Detection moves to the panel, which checks every 15 seconds rather than every 5 minutes.
+				Kicks issued from the panel count too, which they do not while the bot handles this.
+			</Callout>
+		{/if}
 	</Card>
 
 	<Card

@@ -10,6 +10,7 @@ export interface Preferences {
 	StaffView: boolean;
 	ERLCView: boolean;
 	LogView: boolean;
+	TodoView: boolean;
 	AutomaticShifts: boolean;
 	ShiftReports: boolean;
 	Punishments: boolean;
@@ -34,6 +35,7 @@ export const preferenceKeys: (keyof Preferences)[] = [
 	'StaffView',
 	'ERLCView',
 	'LogView',
+	'TodoView',
 	'AutomaticShifts',
 	'ShiftReports',
 	'Punishments',
@@ -47,6 +49,7 @@ const defaults: Preferences = {
 	StaffView: true,
 	ERLCView: true,
 	LogView: true,
+	TodoView: true,
 	AutomaticShifts: false,
 	ShiftReports: false,
 	Punishments: false,

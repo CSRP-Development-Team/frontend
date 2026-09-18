@@ -87,6 +87,7 @@
 		'StaffView',
 		'ERLCView',
 		'LogView',
+		'TodoView',
 		'AIPredictions',
 		'CompactMode'
 	];

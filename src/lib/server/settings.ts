@@ -595,6 +595,39 @@ export async function deletePunishmentType(
 	return null;
 }
 
+export interface CalibrationBand {
+	samples: number;
+	p50?: number;
+	p90?: number;
+	p95?: number;
+	p99?: number;
+	max?: number;
+}
+
+export interface Calibration {
+	movement: CalibrationBand;
+	kill_distance: CalibrationBand;
+}
+
+function band(value: unknown): CalibrationBand {
+	const raw = (value ?? {}) as Record<string, unknown>;
+	return {
+		samples: num(raw.samples),
+		p50: num(raw.p50),
+		p90: num(raw.p90),
+		p95: num(raw.p95),
+		p99: num(raw.p99),
+		max: num(raw.max)
+	};
+}
+
+export async function getCalibration(token: string, guildId: string): Promise<Calibration | null> {
+	const reply = await call(token, guildId, '/GetCalibration');
+	if (!reply?.ok) return null;
+
+	return { movement: band(reply.body.movement), kill_distance: band(reply.body.kill_distance) };
+}
+
 export async function getServerLink(
 	token: string,
 	guildId: string
