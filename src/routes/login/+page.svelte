@@ -205,20 +205,18 @@
 		<div class="relative flex h-full flex-col justify-end p-12">
 			<figure class="max-w-xl">
 				<blockquote class="text-xl leading-relaxed font-light text-balance">
-					&ldquo;Thanks to the help of CSRP Moderation, we have been able to significantly improve our day to
-					day operations. From game security which allows us to monitor and be alerted of unusual
-					activity in game, to their desktop application which grants staff the ability to quickly
-					run commands and improve our response times greatly.&rdquo;
+					&ldquo;Thanks to the help of CSRP Moderation, we've been able to add features specific to our server that no other bot could offer.
+&rdquo;
 				</blockquote>
 				<figcaption class="mt-7">
 					<a
-						href="https://discord.gg/parp"
+						href="https://discord.gg/calf"
 						target="_blank"
 						rel="noreferrer"
 						class="group inline-flex items-center gap-3"
 					>
 						<img
-							src="/affiliates/parp.png"
+							src="/affiliates/calf.png"
 							alt=""
 							class="h-10 w-10 rounded-full ring-1 ring-white/15 transition-shadow group-hover:ring-white/35"
 							width="40"

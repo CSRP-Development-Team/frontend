@@ -35,7 +35,6 @@
 		{
 			title: 'Resources',
 			links: [
-				{ label: 'Invite CSRP Moderation', href: resolve('/invite'), icon: Plus, reload: true },
 				{ label: 'Terms of Service', href: resolve('/terms'), icon: Scale },
 				{ label: 'Privacy Policy', href: resolve('/privacy'), icon: Lock }
 			]
