@@ -3,7 +3,7 @@
 	import Maximize2 from '@lucide/svelte/icons/maximize-2';
 	import Minimize2 from '@lucide/svelte/icons/minimize-2';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { flagColour, mapPercent, teamColours } from '$lib/maps';
+	import { flagColour, mapPercent, onMap, teamColours } from '$lib/maps';
 	import type { Panel } from '$lib/panelClient.svelte';
 	import type { MapPlayer } from '$lib/server/panel';
 
@@ -36,8 +36,12 @@
 
 	const zoomLimits = { min: 1, max: 6 };
 
-	// 0,0 is the centre of the map image, positive X right and positive Z down.
 	const percent = mapPercent;
+
+	// Drawn separately from the placed count, so a coordinate system that does
+	// not match what was measured is obvious rather than silently off screen.
+	const placed = $derived(positions.players.filter((player) => onMap(player.x, player.z)));
+	const offMap = $derived(positions.players.length - placed.length);
 
 	function clampOffset(next: { x: number; y: number }, scale: number) {
 		// At scale 1 the image exactly fills the frame, so there is nothing to
@@ -101,10 +105,13 @@
 		onselect(player, event);
 	}
 
-	const flagged = $derived(positions.players.filter((player) => player.flagged));
+	const flagged = $derived(placed.filter((player) => player.flagged));
 
 	const empty = $derived.by(() => {
-		if (positions.players.length) return '';
+		if (placed.length) return '';
+		if (offMap) {
+			return `${offMap} player${offMap === 1 ? '' : 's'} reported a position outside the map image.`;
+		}
 		if (!positions.total) return 'Nobody is in the server right now.';
 
 		return `${positions.total} in game, but ER:LC sent no position for any of them.`;
@@ -129,7 +136,7 @@
 		</select>
 
 		<span class="text-xs text-muted">
-			{positions.players.length} of {positions.total} placed
+			{placed.length} of {positions.total} placed
 			{#if flagged.length}
 				<span class="ml-1 font-semibold text-yellow-300">- {flagged.length} flagged</span>
 			{/if}
@@ -205,7 +212,7 @@
 							class="absolute inset-0 h-full w-full select-none"
 						/>
 
-						{#each positions.players as player (player.id)}
+						{#each placed as player (player.id)}
 							<button
 								type="button"
 								onclick={(event) => choose(player, event)}
