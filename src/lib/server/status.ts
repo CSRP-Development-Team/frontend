@@ -75,7 +75,7 @@ async function fetchStatus(fetch: typeof globalThis.fetch): Promise<Status> {
 	let shards = unknown;
 	if (list.length) {
 		const down = list.filter((shard) => shard.ping <= 0).length;
-		const healthy = list.filter((shard) => shard.ping > 0 && shard.ping < expectedMs).length;
+		const healthy = list.filter((shard) => shard.ping >= 0 && shard.ping < expectedMs).length;
 		shards = {
 			up: list.length - down,
 			total: list.length,
