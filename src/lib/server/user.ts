@@ -11,6 +11,7 @@ export interface Preferences {
 	ERLCView: boolean;
 	LogView: boolean;
 	TodoView: boolean;
+	MapView: boolean;
 	AutomaticShifts: boolean;
 	ShiftReports: boolean;
 	Punishments: boolean;
@@ -36,6 +37,7 @@ export const preferenceKeys: (keyof Preferences)[] = [
 	'ERLCView',
 	'LogView',
 	'TodoView',
+	'MapView',
 	'AutomaticShifts',
 	'ShiftReports',
 	'Punishments',
@@ -50,6 +52,7 @@ const defaults: Preferences = {
 	ERLCView: true,
 	LogView: true,
 	TodoView: true,
+	MapView: true,
 	AutomaticShifts: false,
 	ShiftReports: false,
 	Punishments: false,

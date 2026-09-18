@@ -5,7 +5,7 @@ export const discordFallbackAvatar = 'https://cdn.discordapp.com/embed/avatars/0
 
 export const moderationDetails = new Map<string, ModerationDetail>();
 
-export const paneIds = ['server', 'punish', 'logs', 'shift', 'tabs', 'todo'] as const;
+export const paneIds = ['server', 'punish', 'logs', 'shift', 'tabs', 'todo', 'map'] as const;
 
 export type PaneId = (typeof paneIds)[number];
 
@@ -21,7 +21,8 @@ export const paneLabels: Record<PaneId, string> = {
 	punish: 'New Moderation',
 	tabs: 'Player tools',
 	shift: 'My Shift',
-	todo: 'To Do'
+	todo: 'To Do',
+	map: 'Map'
 };
 
 export const paneViewKeys = {
@@ -30,23 +31,32 @@ export const paneViewKeys = {
 	punish: 'ModView',
 	tabs: 'StaffView',
 	shift: 'ShiftView',
-	todo: 'TodoView'
+	todo: 'TodoView',
+	map: 'MapView'
 } as const;
 
 export type Views = Record<PaneId, boolean>;
 
 export function allVisible(): Views {
-	return { logs: true, server: true, punish: true, tabs: true, shift: true, todo: true };
+	return {
+		logs: true,
+		server: true,
+		punish: true,
+		tabs: true,
+		shift: true,
+		todo: true,
+		map: true
+	};
 }
 
 export const layoutKey = 'panelLayout';
 
-const defaultOrder: PaneId[] = ['server', 'punish', 'logs', 'todo', 'shift', 'tabs'];
+const defaultOrder: PaneId[] = ['server', 'punish', 'logs', 'todo', 'shift', 'tabs', 'map'];
 
 export const defaults: Layout = {
 	right: 25,
 	order: [...defaultOrder],
-	sizes: { logs: 26, server: 26, punish: 50, tabs: 25, shift: 22, todo: 30 }
+	sizes: { logs: 26, server: 26, punish: 50, tabs: 25, shift: 22, todo: 30, map: 45 }
 };
 
 const sizeLimits = { min: 12, max: 70 };
@@ -55,6 +65,9 @@ const centreMin = 26;
 
 // The right column stacks three panes, so the top two leave room for the last.
 const stackLimit = 78;
+
+// The left column stacks two, and the lower one is sized from the bottom.
+const columnLimits = { min: 20, max: 75 };
 
 function bound(value: unknown, fallback: number, min: number, max: number): number {
 	if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
@@ -82,6 +95,13 @@ export function clampLayout(value: unknown): Layout {
 	}
 
 	let right = bound(stored.right, defaults.right, rightLimits.min, rightLimits.max);
+
+	sizes[order[6]] = bound(
+		stack[order[6]],
+		defaults.sizes[order[6]],
+		columnLimits.min,
+		columnLimits.max
+	);
 
 	const stacked = sizes[order[3]] + sizes[order[4]];
 	if (stacked > stackLimit) {

@@ -1,0 +1,226 @@
+<script lang="ts">
+	import Crosshair from '@lucide/svelte/icons/crosshair';
+	import Maximize2 from '@lucide/svelte/icons/maximize-2';
+	import Minimize2 from '@lucide/svelte/icons/minimize-2';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import { flagColour, mapOrigin, mapSize, teamColours } from '$lib/maps';
+	import type { Panel } from '$lib/panelClient.svelte';
+	import type { MapPlayer } from '$lib/server/panel';
+
+	let {
+		panel,
+		onselect
+	}: {
+		panel: Panel;
+		onselect: (player: MapPlayer, event: MouseEvent) => void;
+	} = $props();
+
+	const positions = $derived(panel.snapshot.positions);
+
+	let variant = $state('fall_postals');
+	let zoom = $state(1);
+	let offset = $state({ x: 0, y: 0 });
+	let full = $state(false);
+	let dragging = $state(false);
+	let moved = $state(false);
+	let origin = { x: 0, y: 0, offsetX: 0, offsetY: 0 };
+
+	const zoomLimits = { min: 1, max: 6 };
+
+	// 0,0 is the centre of the map image, positive X right and positive Z down.
+	const percent = (value: number) => ((mapOrigin + value) / mapSize) * 100;
+
+	function clampOffset(next: { x: number; y: number }, scale: number) {
+		// At scale 1 the image exactly fills the frame, so there is nothing to
+		// pan. Beyond that the slack is half the overflow in each direction.
+		const slack = Math.max(0, (scale - 1) / 2) * 100;
+
+		return {
+			x: Math.max(-slack, Math.min(slack, next.x)),
+			y: Math.max(-slack, Math.min(slack, next.y))
+		};
+	}
+
+	function scaleTo(next: number) {
+		zoom = Math.max(zoomLimits.min, Math.min(zoomLimits.max, next));
+		offset = clampOffset(offset, zoom);
+	}
+
+	function wheel(event: WheelEvent) {
+		event.preventDefault();
+		scaleTo(zoom * (event.deltaY < 0 ? 1.15 : 1 / 1.15));
+	}
+
+	function down(event: PointerEvent) {
+		if (event.button !== 0) return;
+
+		dragging = true;
+		moved = false;
+		origin = { x: event.clientX, y: event.clientY, offsetX: offset.x, offsetY: offset.y };
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+	}
+
+	function move(event: PointerEvent) {
+		if (!dragging) return;
+
+		const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		if (!box.width || !box.height) return;
+
+		const dx = ((event.clientX - origin.x) / box.width) * 100;
+		const dy = ((event.clientY - origin.y) / box.height) * 100;
+
+		if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) moved = true;
+
+		offset = clampOffset({ x: origin.offsetX + dx, y: origin.offsetY + dy }, zoom);
+	}
+
+	function up(event: PointerEvent) {
+		dragging = false;
+		(event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
+	}
+
+	function reset() {
+		zoom = 1;
+		offset = { x: 0, y: 0 };
+	}
+
+	function choose(player: MapPlayer, event: MouseEvent) {
+		// A click that ended a pan is not a click on a player.
+		if (moved) return;
+
+		event.stopPropagation();
+		onselect(player, event);
+	}
+
+	const flagged = $derived(positions.players.filter((player) => player.flagged));
+
+	function colour(player: MapPlayer): string {
+		if (player.flagged) return flagColour;
+		return teamColours[player.team] ?? '#94a3b8';
+	}
+</script>
+
+<div class="flex min-h-0 flex-1 flex-col {full ? 'fixed inset-0 z-50 bg-bg p-4' : ''}">
+	<div class="flex items-center gap-2 border-b border-line px-5 py-2.5">
+		<select
+			bind:value={variant}
+			class="rounded-lg border border-line bg-white/5 px-2 py-1 text-xs font-semibold"
+		>
+			<option value="fall_postals">Postals</option>
+			<option value="fall_blank">Plain</option>
+			<option value="snow_postals">Winter postals</option>
+			<option value="snow_blank">Winter plain</option>
+		</select>
+
+		<span class="text-xs text-muted">
+			{positions.players.length} placed
+			{#if flagged.length}
+				<span class="ml-1 font-semibold text-yellow-300">- {flagged.length} flagged</span>
+			{/if}
+		</span>
+
+		<div class="ml-auto flex items-center gap-1.5">
+			<button
+				type="button"
+				onclick={reset}
+				aria-label="Reset the view"
+				class="rounded-lg border border-line bg-white/5 p-1.5 transition-colors hover:bg-white/10"
+			>
+				<Crosshair class="h-3.5 w-3.5" />
+			</button>
+
+			<button
+				type="button"
+				onclick={() => (full = !full)}
+				aria-label={full ? 'Exit full screen' : 'Go full screen'}
+				class="rounded-lg border border-line bg-white/5 p-1.5 transition-colors hover:bg-white/10"
+			>
+				{#if full}
+					<Minimize2 class="h-3.5 w-3.5" />
+				{:else}
+					<Maximize2 class="h-3.5 w-3.5" />
+				{/if}
+			</button>
+		</div>
+	</div>
+
+	{#if positions.status !== 'ok'}
+		<div class="flex flex-1 items-center justify-center px-5 py-8 text-center text-sm text-muted">
+			{positions.message}
+		</div>
+	{:else}
+		{#if !positions.scanning}
+			<p
+				class="flex items-center gap-2 border-b border-line px-5 py-2 text-xs text-muted"
+				title="Movement is compared between scans, so flags appear once a few have run."
+			>
+				<TriangleAlert class="h-3.5 w-3.5 shrink-0" />
+				Movement checks are still starting up.
+			</p>
+		{/if}
+
+		<svelte:boundary>
+			<div
+				role="presentation"
+				onwheel={wheel}
+				onpointerdown={down}
+				onpointermove={move}
+				onpointerup={up}
+				onpointercancel={up}
+				class="relative flex-1 touch-none overflow-hidden {dragging
+					? 'cursor-grabbing'
+					: 'cursor-grab'}"
+			>
+				<div class="absolute inset-0 flex items-center justify-center">
+					<!-- The dots are placed as a percentage of this box, so it has to be
+					     exactly the image and nothing else. A square that fits keeps the
+					     two in step whatever shape the pane is. -->
+					<div
+						class="relative origin-center transition-transform duration-75"
+						style="aspect-ratio: 1; width: 100%; max-height: 100%; transform: translate({offset.x}%, {offset.y}%) scale({zoom})"
+					>
+						<img
+							src="/api/map/{variant}"
+							alt="Map of the server"
+							draggable="false"
+							class="absolute inset-0 h-full w-full select-none"
+						/>
+
+						{#each positions.players as player (player.id)}
+							<button
+								type="button"
+								onclick={(event) => choose(player, event)}
+								oncontextmenu={(event) => {
+									event.preventDefault();
+									choose(player, event);
+								}}
+								title="{player.name}{player.postal ? ` - postal ${player.postal}` : ''}"
+								style="left: {percent(player.x)}%; top: {percent(player.z)}%; --dot: {colour(
+									player
+								)}; width: {14 / zoom}px; height: {14 / zoom}px"
+								class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/50 bg-(--dot) {player.flagged
+									? 'animate-pulse ring-2 ring-yellow-300/70'
+									: ''}"
+								aria-label="{player.name}, {player.team}"
+							></button>
+						{/each}
+					</div>
+				</div>
+			</div>
+		</svelte:boundary>
+
+		{#if flagged.length}
+			<ul class="max-h-28 shrink-0 overflow-y-auto border-t border-line">
+				{#each flagged as player (player.id)}
+					<li class="flex items-start gap-2 px-5 py-2 text-xs">
+						<TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0 text-yellow-300" />
+						<span class="min-w-0">
+							<span class="font-semibold">{player.name}</span>
+							<span class="text-muted"> - {player.flagReason}</span>
+						</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	{/if}
+</div>

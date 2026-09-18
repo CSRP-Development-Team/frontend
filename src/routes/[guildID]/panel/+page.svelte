@@ -10,6 +10,7 @@
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
 	import ListTodo from '@lucide/svelte/icons/list-todo';
+	import MapIcon from '@lucide/svelte/icons/map';
 	import Server from '@lucide/svelte/icons/server';
 	import Settings2 from '@lucide/svelte/icons/settings-2';
 	import ShieldPlus from '@lucide/svelte/icons/shield-plus';
@@ -28,6 +29,7 @@
 	import OnDuty from '$lib/components/panel/OnDuty.svelte';
 	import Pane from '$lib/components/panel/Pane.svelte';
 	import ToDo from '$lib/components/panel/ToDo.svelte';
+	import MapPane from '$lib/components/panel/Map.svelte';
 	import Players from '$lib/components/panel/Players.svelte';
 	import Punish from '$lib/components/panel/Punish.svelte';
 	import ServerCard from '$lib/components/panel/ServerCard.svelte';
@@ -51,6 +53,7 @@
 		type Views
 	} from '$lib/panel';
 	import { Panel, blankOptions, blankSnapshot } from '$lib/panelClient.svelte';
+	import type { MapPlayer } from '$lib/server/panel';
 	import type { PunishRequest } from '$lib/speech';
 	import { toast } from '$lib/toast.svelte';
 	import { muteTones, playTone, tonesMuted } from '$lib/tones';
@@ -71,11 +74,13 @@
 	let frame = $state<HTMLElement>();
 	let centre = $state<HTMLElement>();
 	let side = $state<HTMLElement>();
+	let column = $state<HTMLElement>();
 	let dragging = $state('');
 	let held = $state<PaneId | null>(null);
 	let target = $state(-1);
 	let moved = $state(false);
 	let menu = $state<{ x: number; y: number; pane: PaneId | null } | null>(null);
+	let playerMenu = $state<{ x: number; y: number; player: MapPlayer } | null>(null);
 	let prefill = $state<PunishRequest | null>(null);
 	let floor = $state(0);
 
@@ -198,9 +203,9 @@
 		dragging = edge;
 	}
 
-	const edgeSlots = { left: 0, split: 1, shelf: 3, shelf2: 4 } as const;
+	const edgeSlots = { left: 0, split: 1, shelf: 3, shelf2: 4, column: 6 } as const;
 
-	type Edge = 'left' | 'right' | 'split' | 'shelf' | 'shelf2';
+	type Edge = 'left' | 'right' | 'split' | 'shelf' | 'shelf2' | 'column';
 
 	function edgeValue(edge: Edge): number {
 		if (edge === 'right') return layout.right;
@@ -220,6 +225,15 @@
 	function slide(event: PointerEvent) {
 		if (!dragging) return;
 		event.preventDefault();
+
+		if (dragging === 'column') {
+			const box = column?.getBoundingClientRect();
+			if (!box?.height) return;
+
+			// Sized from the bottom, because the pane above it takes the slack.
+			setEdge('column', ((box.bottom - event.clientY) / box.height) * 100);
+			return;
+		}
 
 		if (dragging === 'split' || dragging === 'shelf' || dragging === 'shelf2') {
 			const box = (dragging === 'split' ? centre : side)?.getBoundingClientRect();
@@ -383,9 +397,44 @@
 
 	const shown = $derived(layout.order.map((id) => views[id]));
 
+	const playerCommands: { label: string; command: string }[] = [
+		{ label: 'Go to', command: 'teleport' },
+		{ label: 'Bring', command: 'bring' },
+		{ label: 'Heal', command: 'heal' },
+		{ label: 'Wanted', command: 'wanted' },
+		{ label: 'Jail', command: 'jail' },
+		{ label: 'Kick', command: 'kick' },
+		{ label: 'Ban', command: 'ban' }
+	];
+
+	const playerOptions = $derived.by(() => {
+		const player = playerMenu?.player;
+		if (!player) return [];
+
+		return playerCommands
+			.filter((entry) => entry.command !== 'ban' || panel.canBan)
+			.map((entry, index) => ({
+				label: `${entry.label} ${player.name}`,
+				icon: entry.command === 'ban' ? Gavel : UserCog,
+				divider: index === playerCommands.length - (panel.canBan ? 2 : 1),
+				action: () =>
+					panel.act(`${entry.command}:${player.id}`, {
+						action: 'player',
+						command: entry.command,
+						username: player.name,
+						playerId: player.id
+					})
+			}));
+	});
+
 	const todoHint = $derived.by(() => {
 		const open = panel.snapshot.todo.open.length;
 		return open ? `${open} waiting` : 'All clear';
+	});
+
+	const mapHint = $derived.by(() => {
+		const flagged = panel.snapshot.positions.players.filter((player) => player.flagged).length;
+		return flagged ? `${flagged} flagged` : `${panel.snapshot.positions.players.length} placed`;
 	});
 
 	const share = (value: number) => `--share: ${value}%`;
@@ -396,7 +445,8 @@
 		logs: 'max-h-180',
 		shift: 'max-h-125',
 		tabs: '',
-		todo: 'max-h-150'
+		todo: 'max-h-150',
+		map: 'max-h-160'
 	};
 
 	function fit(height: number) {
@@ -539,6 +589,20 @@
 		>
 			<ToDo {panel} {now} />
 		</Pane>
+	{:else if id === 'map'}
+		<Pane
+			title="Map"
+			icon={MapIcon}
+			hint={mapHint}
+			drag={handle('map')}
+			grow
+			loading={!panel.ready}
+		>
+			<MapPane
+				{panel}
+				onselect={(player, event) => (playerMenu = { x: event.clientX, y: event.clientY, player })}
+			/>
+		</Pane>
 	{/if}
 {/snippet}
 
@@ -549,19 +613,61 @@
 	class:no-settle={moved}
 >
 	<div bind:this={frame} class="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
-		{#if shown[0]}
+		{#if shown[0] || shown[6]}
 			<div
-				role="group"
-				data-pane={layout.order[0]}
-				ondragover={allow}
-				ondragenter={() => hover(0)}
-				ondrop={settle}
+				bind:this={column}
 				style={share(layout.sizes[layout.order[0]])}
-				class="flex shrink-0 flex-col {paneHeights[
-					layout.order[0]
-				]} lg:h-full lg:max-h-none lg:w-(--share) lg:shrink {slotClass(0)}"
+				class="flex shrink-0 flex-col gap-3 lg:h-full lg:w-(--share) lg:shrink"
 			>
-				{@render pane(layout.order[0])}
+				{#if shown[0]}
+					<div
+						role="group"
+						data-pane={layout.order[0]}
+						ondragover={allow}
+						ondragenter={() => hover(0)}
+						ondrop={settle}
+						class="flex shrink-0 flex-col {paneHeights[
+							layout.order[0]
+						]} lg:max-h-none lg:min-h-42 {shown[6] ? 'lg:flex-1' : 'lg:h-full'} {slotClass(0)}"
+					>
+						{@render pane(layout.order[0])}
+					</div>
+				{/if}
+
+				{#if shown[0] && shown[6]}
+					<button
+						type="button"
+						aria-label="Resize the lower left panel"
+						onpointerdown={() => grab('column')}
+						onkeydown={(event) => {
+							if (event.key === 'ArrowUp') nudge('column', 2);
+							if (event.key === 'ArrowDown') nudge('column', -2);
+						}}
+						class="group hidden h-1.5 shrink-0 cursor-row-resize items-center justify-center rounded-full transition-colors hover:bg-white/10 lg:flex {dragging ===
+						'column'
+							? 'bg-red-500/60'
+							: ''}"
+					>
+						<span class="h-0.5 w-10 rounded-full bg-line transition-colors group-hover:bg-white/30"
+						></span>
+					</button>
+				{/if}
+
+				{#if shown[6]}
+					<div
+						role="group"
+						data-pane={layout.order[6]}
+						ondragover={allow}
+						ondragenter={() => hover(6)}
+						ondrop={settle}
+						style={share(layout.sizes[layout.order[6]])}
+						class="flex shrink-0 flex-col {paneHeights[
+							layout.order[6]
+						]} lg:max-h-none lg:min-h-64 {shown[0] ? 'lg:h-(--share)' : 'lg:h-full'} {slotClass(6)}"
+					>
+						{@render pane(layout.order[6])}
+					</div>
+				{/if}
 			</div>
 
 			<button
@@ -752,6 +858,10 @@
 
 {#if menu}
 	<Menu x={menu.x} y={menu.y} items={options} close={() => (menu = null)} />
+{/if}
+
+{#if playerMenu && playerOptions.length}
+	<Menu x={playerMenu.x} y={playerMenu.y} items={playerOptions} close={() => (playerMenu = null)} />
 {/if}
 
 <Dock {panel} {now} documentation={panelOptions.documentation} />

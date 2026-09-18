@@ -8,6 +8,7 @@ import {
 	loadPriorities,
 	loadRequests,
 	loadServer,
+	loadPositions,
 	loadShifts,
 	loadTodo,
 	refreshLogs
@@ -21,6 +22,7 @@ export const sections = [
 	'priorities',
 	'requests',
 	'todo',
+	'positions',
 	'mine',
 	'status',
 	'announcement'
@@ -58,6 +60,8 @@ const logInterval = 60_000;
 const restInterval = 60_000;
 // Countdowns run in the browser, but a missed frame must not outlive a deadline.
 const todoInterval = 20_000;
+// Matches the backend scanner's tick, so the map moves as often as it can.
+const positionInterval = 15_000;
 const retryFloor = 5_000;
 const retryCeiling = 60_000;
 
@@ -68,7 +72,8 @@ const shared: Section[] = [
 	'moderations',
 	'priorities',
 	'requests',
-	'todo'
+	'todo',
+	'positions'
 ];
 
 const triggers: Record<string, Section[]> = {
@@ -116,6 +121,7 @@ async function build(guild: Guild, guildId: string, section: Section): Promise<u
 	if (section === 'moderations') return loadModerations(key, guildId);
 	if (section === 'priorities') return loadPriorities(key, guildId);
 	if (section === 'todo') return loadTodo(key, guildId);
+	if (section === 'positions') return loadPositions(key, guildId);
 
 	return loadRequests(key, guildId);
 }
@@ -274,6 +280,10 @@ function start(guild: Guild, guildId: string) {
 		setInterval(() => void refresh(guild, guildId, 'server').catch(() => null), serverInterval),
 		setInterval(() => void refresh(guild, guildId, 'logs').catch(() => null), logInterval),
 		setInterval(() => void refresh(guild, guildId, 'todo').catch(() => null), todoInterval),
+		setInterval(
+			() => void refresh(guild, guildId, 'positions').catch(() => null),
+			positionInterval
+		),
 		setInterval(() => {
 			for (const section of ['shifts', 'moderations', 'priorities', 'requests'] as Section[]) {
 				void refresh(guild, guildId, section).catch(() => null);

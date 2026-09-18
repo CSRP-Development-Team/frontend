@@ -622,6 +622,18 @@
 				</Row>
 
 				<Row
+					label="Teleport distance"
+					description="Map units a player can cross between two scans without a teleport command explaining it. Flashes them yellow on the map."
+				>
+					<Input
+						type="number"
+						min={0}
+						bind:value={form.value.teleport_distance}
+						suffix="map units"
+					/>
+				</Row>
+
+				<Row
 					label="Calibration mode"
 					description="Record how far players move and how far apart kills happen, so the numbers above can be set from real data."
 				>

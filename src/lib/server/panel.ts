@@ -301,6 +301,7 @@ export interface Snapshot {
 	priorities: Priority[];
 	requests: StaffRequest[];
 	todo: Todo;
+	positions: Positions;
 }
 
 const usernameTtl = 6 * 60 * 60_000;
@@ -547,6 +548,68 @@ export async function loadTodo(token: string, guildId: string): Promise<Todo> {
 	};
 }
 
+export interface MapPlayer {
+	id: string;
+	name: string;
+	team: string;
+	permission: string;
+	callsign: string;
+	wantedStars: number;
+	x: number;
+	z: number;
+	postal: string;
+	street: string;
+	flagged: boolean;
+	flagReason: string;
+}
+
+export interface Positions {
+	players: MapPlayer[];
+	fetchedAt: number;
+	scanning: boolean;
+	status: LiveStatus;
+	message: string;
+}
+
+export async function loadPositions(token: string, guildId: string): Promise<Positions> {
+	const reply = await call(token, `/${guildId}/GetERLCPositions`);
+
+	if (!reply || reply.status !== 200) {
+		const message = text(reply?.body.message);
+		const status: LiveStatus =
+			reply?.status === 422 ? 'offline' : reply?.status === 400 ? 'unconfigured' : 'unavailable';
+
+		return {
+			players: [],
+			fetchedAt: Date.now(),
+			scanning: false,
+			status,
+			message: message || 'Live positions are unavailable right now.'
+		};
+	}
+
+	return {
+		players: list(reply.body.Players).map((raw) => ({
+			id: text(raw.ID),
+			name: text(raw.Name, 'Unknown'),
+			team: text(raw.Team, 'Civilian'),
+			permission: text(raw.Permission, 'Normal'),
+			callsign: text(raw.Callsign),
+			wantedStars: num(raw.WantedStars),
+			x: num(raw.X),
+			z: num(raw.Z),
+			postal: text(raw.Postal),
+			street: text(raw.Street),
+			flagged: raw.Flagged === true,
+			flagReason: text(raw.FlagReason)
+		})),
+		fetchedAt: Date.now(),
+		scanning: reply.body.Scanning === true,
+		status: 'ok',
+		message: ''
+	};
+}
+
 export async function getSnapshot(
 	token: string,
 	guildId: string,
@@ -554,7 +617,7 @@ export async function getSnapshot(
 ): Promise<Snapshot> {
 	if (!logCache.stale(guildId)?.length) await refreshLogs(token, guildId).catch(() => null);
 
-	const [server, shifts, myShift, myHistory, moderations, priorities, requests, todo] =
+	const [server, shifts, myShift, myHistory, moderations, priorities, requests, todo, positions] =
 		await Promise.all([
 			loadServer(token, guildId),
 			loadShifts(token, guildId),
@@ -563,7 +626,8 @@ export async function getSnapshot(
 			loadModerations(token, guildId),
 			loadPriorities(token, guildId),
 			loadRequests(token, guildId),
-			loadTodo(token, guildId)
+			loadTodo(token, guildId),
+			loadPositions(token, guildId)
 		]);
 
 	return {
@@ -576,7 +640,8 @@ export async function getSnapshot(
 		moderations,
 		priorities,
 		requests,
-		todo
+		todo,
+		positions
 	};
 }
 

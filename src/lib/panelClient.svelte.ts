@@ -10,6 +10,7 @@ import type {
 	PanelOptions,
 	Priority,
 	Shift,
+	Positions,
 	Snapshot,
 	Todo
 } from './server/panel';
@@ -25,6 +26,7 @@ export const streamSections = [
 	'priorities',
 	'requests',
 	'todo',
+	'positions',
 	'mine',
 	'status',
 	'announcement'
@@ -74,7 +76,14 @@ export function blankSnapshot(): Snapshot {
 		moderations: [],
 		priorities: [],
 		requests: [],
-		todo: { open: [], done: [] }
+		todo: { open: [], done: [] },
+		positions: {
+			players: [],
+			fetchedAt: 0,
+			scanning: false,
+			status: 'unavailable',
+			message: ''
+		}
 	};
 }
 
@@ -226,6 +235,8 @@ export class Panel {
 						: 'Something is waiting on staff.'
 				);
 			}
+		} else if (section === 'positions') {
+			this.snapshot.positions = data as Positions;
 		} else if (section === 'logs') {
 			const logs = data as { entries: LogEntry[]; issues: LogKind[] };
 			this.snapshot.logs = logs.entries;

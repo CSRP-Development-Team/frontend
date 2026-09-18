@@ -88,6 +88,7 @@
 		'ERLCView',
 		'LogView',
 		'TodoView',
+		'MapView',
 		'AIPredictions',
 		'CompactMode'
 	];
