@@ -3,7 +3,7 @@
 	import Maximize2 from '@lucide/svelte/icons/maximize-2';
 	import Minimize2 from '@lucide/svelte/icons/minimize-2';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { flagColour, mapOrigin, mapSize, teamColours } from '$lib/maps';
+	import { flagColour, mapPercent, teamColours } from '$lib/maps';
 	import type { Panel } from '$lib/panelClient.svelte';
 	import type { MapPlayer } from '$lib/server/panel';
 
@@ -37,7 +37,7 @@
 	const zoomLimits = { min: 1, max: 6 };
 
 	// 0,0 is the centre of the map image, positive X right and positive Z down.
-	const percent = (value: number) => ((mapOrigin + value) / mapSize) * 100;
+	const percent = mapPercent;
 
 	function clampOffset(next: { x: number; y: number }, scale: number) {
 		// At scale 1 the image exactly fills the frame, so there is nothing to
@@ -237,6 +237,21 @@
 				{/if}
 			</div>
 		</svelte:boundary>
+
+		{#if positions.players.length}
+			<ul class="max-h-24 shrink-0 overflow-y-auto border-t border-line">
+				{#each positions.players as player (player.id)}
+					<li class="flex items-center justify-between gap-3 px-5 py-1.5 text-xs">
+						<span class="truncate">{player.name}</span>
+						<span class="shrink-0 font-mono text-muted tabular-nums">
+							x {Math.round(player.x)}, z {Math.round(player.z)}{player.postal
+								? ` - postal ${player.postal}`
+								: ''}
+						</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 
 		{#if flagged.length}
 			<ul class="max-h-28 shrink-0 overflow-y-auto border-t border-line">
