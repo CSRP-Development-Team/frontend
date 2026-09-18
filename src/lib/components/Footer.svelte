@@ -44,23 +44,16 @@
 			links: [
 				{
 					label: 'Support Server',
-					href: 'https://discord.gg/FAC629TzBy',
+					href: 'https://discord.gg/B8959ZPPpp',
 					icon: siDiscord.path,
 					external: true
 				},
 				{
 					label: 'GitHub',
-					href: 'https://github.com/ERM-Systems/ERM',
+					href: 'https://github.com/CSRP-Development',
 					icon: siGithub.path,
 					external: true
-				},
-				{
-					label: 'YouTube',
-					href: 'https://www.youtube.com/@ermbot',
-					icon: siYoutube.path,
-					external: true
-				},
-				{ label: 'Team', href: resolve('/team'), icon: Users }
+				}
 			]
 		}
 	];
