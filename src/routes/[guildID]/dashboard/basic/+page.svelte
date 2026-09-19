@@ -27,7 +27,6 @@
 	import Select from '$lib/components/settings/Select.svelte';
 	import { editable } from '$lib/settingsForm.svelte';
 	import {
-		documentationDomains,
 		documentationEmbed,
 		documentationIcon,
 		documentationProvider,
@@ -542,32 +541,9 @@
 
 					{#if !provider && entry.url}
 						<span class="mt-2 block text-xs text-yellow-400">
-							That link will not work. Only the sites below are allowed.
+							That link will not work. It has to be a full https link.
 						</span>
 					{/if}
-
-					<details class="group mt-2">
-						<summary
-							class="cursor-pointer list-none text-xs text-muted transition-colors hover:text-white"
-						>
-							Allowed sites
-							<span class="inline-block transition-transform group-open:rotate-90">&rsaquo;</span>
-						</summary>
-
-						<div class="mt-2 flex flex-wrap gap-1.5">
-							{#each documentationDomains as domain (domain)}
-								<span
-									class="rounded-md border border-line bg-white/5 px-2 py-0.5 font-mono text-[11px] text-muted"
-								>
-									{domain}
-								</span>
-							{/each}
-						</div>
-
-						<p class="mt-2 text-xs text-muted">
-							Links must start with https, and subdomains of these count too.
-						</p>
-					</details>
 				</label>
 
 				<fieldset class="mt-5">
