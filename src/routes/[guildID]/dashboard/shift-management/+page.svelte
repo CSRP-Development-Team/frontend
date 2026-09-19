@@ -2,6 +2,7 @@
 	import Clock4 from '@lucide/svelte/icons/clock-4';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Callout from '$lib/components/settings/Callout.svelte';
 	import Card from '$lib/components/settings/Card.svelte';
 	import Field from '$lib/components/settings/Field.svelte';
 	import PageHeader from '$lib/components/settings/PageHeader.svelte';
@@ -55,6 +56,20 @@
 
 	function quotaRole(index: number): string[] {
 		return form.value.role_quotas[index].role ? [form.value.role_quotas[index].role] : [];
+	}
+
+	function addReduced() {
+		form.value.reduced_quotas = [...form.value.reduced_quotas, { role: '', quota: 0 }];
+	}
+
+	function removeReduced(index: number) {
+		form.value.reduced_quotas = form.value.reduced_quotas.filter(
+			(_, position) => position !== index
+		);
+	}
+
+	function reducedRole(index: number): string[] {
+		return form.value.reduced_quotas[index].role ? [form.value.reduced_quotas[index].role] : [];
 	}
 </script>
 
@@ -148,6 +163,63 @@
 				{/each}
 			</ul>
 		{/if}
+	</Card>
+
+	<Card
+		title="Reduced Quotas"
+		description="Roles that lower an existing quota, without giving a quota to anyone who has none."
+	>
+		{#snippet action()}
+			<button
+				type="button"
+				onclick={addReduced}
+				class="flex items-center gap-2 rounded-lg border border-line bg-white/5 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/10 pointer-coarse:py-3"
+			>
+				<Plus class="h-4 w-4" />
+				Reduced quota
+			</button>
+		{/snippet}
+
+		{#if !form.value.reduced_quotas.length}
+			<p class="px-6 py-5 text-sm text-muted">
+				No reduced quotas. Use these for members who have less chance to get in game, such as a
+				timezone role.
+			</p>
+		{:else}
+			<ul class="divide-y divide-line">
+				{#each form.value.reduced_quotas as quota, index (index)}
+					<li class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center">
+						<div class="min-w-0 flex-1">
+							<Roles
+								selected={reducedRole(index)}
+								placeholder="Pick a role"
+								single
+								onchange={(next: string[]) => (quota.role = next[0] ?? '')}
+							/>
+						</div>
+
+						<div class="w-full sm:w-64">
+							<Duration bind:seconds={quota.quota} units={['minutes', 'hours']} />
+						</div>
+
+						<button
+							type="button"
+							onclick={() => removeReduced(index)}
+							aria-label="Remove reduced quota"
+							class="self-start rounded-lg border border-line px-3 py-2 text-muted transition-colors hover:bg-red-500/10 hover:text-red-400 pointer-coarse:px-3.5 pointer-coarse:py-3.5"
+						>
+							<Trash2 class="h-4 w-4" />
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+
+		<Callout>
+			A reduced quota only ever lowers. Somebody already exempt, through a role quota of 0, stays
+			exempt, and nobody is given a quota they did not already owe. If a member holds several, the
+			lowest applies.
+		</Callout>
 	</Card>
 
 	<Card
