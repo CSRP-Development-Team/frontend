@@ -6,6 +6,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { fade, fly } from 'svelte/transition';
 	import { ago, type Panel } from '$lib/panelClient.svelte';
+	import { boloCompleted } from '$lib/punishments.svelte';
 	import { exactTime } from '$lib/staff';
 	import { toast } from '$lib/toast.svelte';
 	import type { Moderation } from '$lib/server/panel';
@@ -29,9 +30,7 @@
 
 	const selected = new SvelteSet<string>();
 
-	const active = $derived(
-		rows.filter((entry) => !entry.reason.toLowerCase().includes('marked as complete'))
-	);
+	const active = $derived(rows.filter((entry) => !boloCompleted(entry)));
 
 	const percent = $derived(total ? Math.round((done / total) * 100) : 0);
 

@@ -8,7 +8,7 @@
 	import ShieldPlus from '@lucide/svelte/icons/shield-plus';
 	import Users from '@lucide/svelte/icons/users';
 	import { fly } from 'svelte/transition';
-	import Input from '$lib/components/settings/Input.svelte';
+	import Duration from '$lib/components/settings/Duration.svelte';
 	import MultiSelect from '$lib/components/settings/MultiSelect.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
 	import Tooltip from '$lib/components/Tooltip.svelte';
@@ -54,7 +54,7 @@
 
 	let type = $state('');
 	let reason = $state('');
-	let hours = $state(0);
+	let duration = $state(0);
 
 	let picker = $state<HTMLInputElement>();
 	let dropping = $state(false);
@@ -339,7 +339,7 @@
 	async function submit() {
 		if (!target) return;
 
-		const untilEpoch = hours > 0 ? String(Math.floor(Date.now() / 1000) + hours * 3600) : '';
+		const untilEpoch = duration > 0 ? String(Math.floor(Date.now() / 1000) + duration) : '';
 
 		const done = await panel.act('punish', {
 			action: 'moderation.create',
@@ -353,7 +353,7 @@
 		if (!done) return;
 
 		clear();
-		hours = 0;
+		duration = 0;
 		unpick();
 	}
 </script>
@@ -645,8 +645,8 @@
 				<Select options={typeOptions} bind:value={type} placeholder="Punishment type" />
 			</div>
 
-			<div class="w-44 shrink-0">
-				<Input type="number" min={0} max={8760} suffix="hours" bind:value={hours} />
+			<div class="w-64 shrink-0">
+				<Duration bind:seconds={duration} units={['days', 'hours']} />
 			</div>
 		</div>
 

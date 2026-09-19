@@ -233,6 +233,18 @@
 			<div class="flex shrink-0 gap-1">
 				<ModerationInfo {panel} {entry} />
 
+				{#if bolo && panel.canEditPunishments}
+					<button
+						type="button"
+						disabled={!!panel.pending}
+						onclick={() => complete(entry)}
+						aria-label="Mark the BOLO for {entry.username} as complete"
+						class="tap rounded p-1.5 text-muted transition-colors hover:bg-white/8 hover:text-green-300 disabled:opacity-50"
+					>
+						<Check class="h-4 w-4" />
+					</button>
+				{/if}
+
 				{#if panel.canEditPunishments}
 					<button
 						type="button"
