@@ -1,0 +1,39 @@
+import { error, fail } from '@sveltejs/kit';
+import { authorizeAction, authorizeGuild } from '$lib/server/dashboard';
+import { getInactivity, voidPoint } from '$lib/server/inactivity';
+import { getSettings, group, num } from '$lib/server/settings';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async (event) => {
+	const { token, guild } = await authorizeGuild(event);
+
+	const members = await getInactivity(token, guild.id);
+	if (!members) error(502, 'Your inactivity points are unavailable right now, try again shortly.');
+
+	const raw = await getSettings(token, guild.id);
+	const stored = raw ? group(raw, 'inactivity_notices') : {};
+
+	return {
+		members,
+		thresholds: {
+			warning: Math.max(1, num(stored.warning_points, 1)),
+			strike: Math.max(1, num(stored.strike_points, 2)),
+			termination: Math.max(1, num(stored.termination_points, 6))
+		}
+	};
+};
+
+export const actions: Actions = {
+	void: async (event) => {
+		const { token, guild, limited } = await authorizeAction(event);
+		if (limited) return limited;
+
+		const pointId = String((await event.request.formData()).get('pointId') ?? '');
+		if (!pointId) return fail(400, { message: 'That point could not be read, try again.' });
+
+		const message = await voidPoint(token, guild.id, pointId);
+		if (message) return fail(502, { message });
+
+		return { voided: true };
+	}
+};

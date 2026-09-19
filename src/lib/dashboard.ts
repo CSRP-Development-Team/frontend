@@ -2,6 +2,7 @@ import AlarmClock from '@lucide/svelte/icons/alarm-clock';
 import BellOff from '@lucide/svelte/icons/bell-off';
 import Bot from '@lucide/svelte/icons/bot';
 import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+import CalendarRange from '@lucide/svelte/icons/calendar-range';
 import ClipboardList from '@lucide/svelte/icons/clipboard-list';
 import CalendarOff from '@lucide/svelte/icons/calendar-off';
 import Clock4 from '@lucide/svelte/icons/clock-4';
@@ -98,6 +99,24 @@ export const dashboardPages: DashboardPage[] = [
 		group: 'Staff',
 		description: 'On-duty roles, quotas and shift types.',
 		keywords: ['shifts', 'quota', 'on duty', 'nickname', 'shift types']
+	},
+	{
+		slug: 'shift-waves',
+		icon: CalendarRange,
+		label: 'Shift Waves',
+		group: 'Staff',
+		description: 'Fixed periods that clear shifts and keep the rankings.',
+		keywords: [
+			'wave',
+			'waves',
+			'shift wave',
+			'period',
+			'cycle',
+			'rankings',
+			'leaderboard',
+			'clear shifts',
+			'reset shifts'
+		]
 	},
 	{
 		slug: 'loa',

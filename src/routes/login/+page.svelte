@@ -223,8 +223,8 @@
 							height="40"
 						/>
 						<div class="text-sm">
-							<p class="font-medium">Pennsylvania State Roleplay</p>
-							<p class="text-muted transition-colors group-hover:text-white">gg/parp</p>
+							<p class="font-medium">California State Roleplay</p>
+							<p class="text-muted transition-colors group-hover:text-white">gg/calf</p>
 						</div>
 					</a>
 				</figcaption>

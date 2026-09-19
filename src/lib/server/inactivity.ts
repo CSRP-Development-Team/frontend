@@ -1,0 +1,109 @@
+import { TtlCache } from './cache';
+import { call, type Reply } from './panel';
+
+export interface ActivityPoint {
+	id: string;
+	userId: string;
+	username: string;
+	waveId: string;
+	waveNumber: number;
+	awardedAt: number;
+	seconds: number;
+	quota: number;
+	voided: boolean;
+	voidedByUsername: string;
+	voidedAt: number;
+}
+
+export interface InactivityMember {
+	userId: string;
+	username: string;
+	points: number;
+	tier: string;
+	history: ActivityPoint[];
+}
+
+const ttl = 30_000;
+const ledger = new TtlCache<InactivityMember[]>(ttl);
+
+function reason(reply: Reply | null, fallback: string): string {
+	const message = reply?.body.message;
+	return typeof message === 'string' && message ? message : fallback;
+}
+
+function list(value: unknown): Record<string, unknown>[] {
+	return Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+}
+
+function number(value: unknown): number {
+	const parsed = Number(value);
+	return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function string(value: unknown): string {
+	return typeof value === 'string' ? value : '';
+}
+
+function readPoint(raw: Record<string, unknown>): ActivityPoint {
+	return {
+		id: string(raw.id),
+		userId: string(raw.user_id),
+		username: string(raw.username),
+		waveId: string(raw.wave_id),
+		waveNumber: number(raw.wave_number),
+		awardedAt: number(raw.awarded_at),
+		seconds: number(raw.seconds),
+		quota: number(raw.quota),
+		voided: raw.voided === true,
+		voidedByUsername: string(raw.voided_by_username),
+		voidedAt: number(raw.voided_at)
+	};
+}
+
+function readMember(raw: Record<string, unknown>): InactivityMember {
+	return {
+		userId: string(raw.user_id),
+		username: string(raw.username) || 'Unknown member',
+		points: number(raw.points),
+		tier: string(raw.tier),
+		history: list(raw.history).map(readPoint)
+	};
+}
+
+export function clearInactivity(guildId: string) {
+	ledger.delete(guildId);
+}
+
+export async function getInactivity(
+	token: string,
+	guildId: string
+): Promise<InactivityMember[] | null> {
+	const cached = ledger.get(guildId);
+	if (cached) return cached;
+
+	return ledger.dedupe(`inactivity:${guildId}`, async () => {
+		const reply = await call(token, `/${guildId}/GetInactivityPoints`);
+		if (reply?.status !== 200) return ledger.stale(guildId) ?? null;
+
+		const value = list(reply.body.members)
+			.map(readMember)
+			.filter((member) => member.userId);
+
+		ledger.set(guildId, value);
+		return value;
+	});
+}
+
+export async function voidPoint(
+	token: string,
+	guildId: string,
+	pointId: string
+): Promise<string | null> {
+	const reply = await call(token, `/${guildId}/VoidInactivityPoint/${pointId}`, {
+		method: 'POST'
+	});
+	if (reply?.status !== 200) return reason(reply, 'Could not void that point, try again shortly.');
+
+	ledger.delete(guildId);
+	return null;
+}

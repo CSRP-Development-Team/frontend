@@ -36,6 +36,7 @@ export interface ShiftSettings {
 	maximum_staff: number;
 	nickname_prefix: string;
 	role_quotas: RoleQuota[];
+	reduced_quotas: RoleQuota[];
 	types: ShiftType[];
 }
 
@@ -55,6 +56,9 @@ function read(raw: Record<string, unknown>): ShiftSettings {
 		maximum_staff: Math.max(0, num(shifts.maximum_staff)),
 		nickname_prefix: text(shifts.nickname_prefix).slice(0, 16),
 		role_quotas: list(shifts.role_quotas)
+			.map((quota) => ({ role: id(quota.role), quota: Math.max(0, num(quota.quota)) }))
+			.filter((quota) => quota.role),
+		reduced_quotas: list(shifts.reduced_quotas)
 			.map((quota) => ({ role: id(quota.role), quota: Math.max(0, num(quota.quota)) }))
 			.filter((quota) => quota.role),
 		types: list(types.types)
@@ -104,7 +108,8 @@ export const actions: Actions = {
 					quota: settings.quota,
 					maximum_staff: settings.maximum_staff,
 					nickname_prefix: settings.nickname_prefix,
-					role_quotas: settings.role_quotas
+					role_quotas: settings.role_quotas,
+					reduced_quotas: settings.reduced_quotas
 				},
 				shift_types: { types: settings.types }
 			},
