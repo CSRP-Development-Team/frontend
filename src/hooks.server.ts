@@ -10,7 +10,7 @@ import {
 	sessionCookieScopes
 } from '$lib/server/session';
 
-const guardedPaths = ['/guilds', '/settings', '/billing'];
+const guardedPaths = ['/guilds', '/settings'];
 const guardedGuildRoutes = /^\/\d{17,20}\/(dashboard|panel)(\/|$)/;
 
 const summary = `# CSRP Moderation
@@ -38,8 +38,8 @@ const legacyPaths: Record<string, string> = {
 	'/application': '/features/applications',
 	'/themes': '/discontinued',
 	'/pricing': '/',
-	'/payment': '/billing',
-	'/payment/callback': '/billing'
+	'/payment': '/',
+	'/payment/callback': '/'
 };
 
 function legacyTarget(pathname: string): string {

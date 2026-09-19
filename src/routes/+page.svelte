@@ -4,7 +4,6 @@
 	import ClipboardList from '@lucide/svelte/icons/clipboard-list';
 	import Clock from '@lucide/svelte/icons/clock';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
-	import Palette from '@lucide/svelte/icons/palette';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade } from 'svelte/transition';
@@ -84,13 +83,6 @@
 			body: 'Track staff hours, breaks, and quotas without lifting a finger.',
 			span: 'md:col-span-1',
 			icon: Clock
-		},
-		{
-			title: 'Whitelabel',
-			slug: 'whitelabel',
-			body: 'Customize CSRP Moderation to match your server branding with our whitelabel feature.',
-			span: 'md:col-span-2',
-			icon: Palette
 		}
 	];
 </script>
@@ -118,8 +110,8 @@
 			</h1>
 
 			<p class="mt-7 max-w-lg text-lg leading-relaxed text-muted">
-				CSRP Moderation gives roleplay communities the tools to manage staff, sessions, moderations, shifts,
-				logs, and server activity from one clean dashboard.
+				CSRP Moderation gives roleplay communities the tools to manage staff, sessions, moderations,
+				shifts, logs, and server activity from one clean dashboard.
 			</p>
 
 			<div class="mt-10 flex flex-wrap justify-center gap-3 sm:justify-start">
