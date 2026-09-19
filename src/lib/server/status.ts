@@ -34,7 +34,11 @@ export interface Status {
 }
 
 const expectedMs = 150;
-const minHealthyShards = 25;
+
+// A fleet is healthy when enough of its shards answer quickly. The bar is 25
+// shards, but never more than the fleet actually has, so a single shard server
+// is operational on its own rather than permanently degraded.
+const healthyShardTarget = 25;
 const ttl = 20_000;
 const key = 'status';
 
@@ -79,7 +83,12 @@ async function fetchStatus(fetch: typeof globalThis.fetch): Promise<Status> {
 		shards = {
 			up: list.length - down,
 			total: list.length,
-			state: down > 0 ? 'down' : healthy >= minHealthyShards ? 'operational' : 'degraded'
+			state:
+				down > 0
+					? 'down'
+					: healthy >= Math.min(healthyShardTarget, list.length)
+						? 'operational'
+						: 'degraded'
 		};
 	}
 
