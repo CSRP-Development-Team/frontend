@@ -8,13 +8,6 @@ export interface BasicSettings {
 	adminRoles: string[];
 }
 
-export interface WhitelabelSettings {
-	botName: string;
-	avatarUrl: string;
-	bannerUrl: string;
-	bio: string;
-}
-
 export interface DocumentationType {
 	id: string;
 	name: string;
@@ -164,27 +157,6 @@ export const integrationTypes = [
 
 export const prefixes = ['!', '>', '?', ':', '-'];
 
-export const whitelabelLimits = { botName: 32, bio: 190 };
-
-export function validImageUrl(value: string): boolean {
-	if (!value) return true;
-
-	try {
-		return new URL(value).protocol === 'https:';
-	} catch {
-		return false;
-	}
-}
-
-export function validWhitelabel(settings: WhitelabelSettings): boolean {
-	return (
-		settings.botName.length <= whitelabelLimits.botName &&
-		settings.bio.length <= whitelabelLimits.bio &&
-		validImageUrl(settings.avatarUrl) &&
-		validImageUrl(settings.bannerUrl)
-	);
-}
-
 export const permissionLevels: { value: number; label: string }[] = [
 	{ value: 0, label: 'Everyone' },
 	{ value: 1, label: 'Staff' },
@@ -243,25 +215,14 @@ const googlePaths: Record<string, string> = {
 	videos: 'Google Vids'
 };
 
-export const documentationDomains = [
-	...Object.keys(googleProducts).map((product) => `${product}.google.com`),
-	'gitbook.io',
-	'mintlify.app'
-];
-
 export function validDocumentationUrl(value: string): boolean {
-	let url: URL;
-
+	// Any https link is allowed. The requirement stays https so documentation
+	// cannot be served over a connection the browser will not trust.
 	try {
-		url = new URL(value);
+		return new URL(value).protocol === 'https:';
 	} catch {
 		return false;
 	}
-
-	if (url.protocol !== 'https:') return false;
-	return documentationDomains.some(
-		(domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`)
-	);
 }
 
 export function validDocumentationName(value: string): boolean {
@@ -277,10 +238,15 @@ export function documentationProvider(value: string): string {
 	if (host.endsWith('gitbook.io')) return 'GitBook';
 	if (host.endsWith('mintlify.app')) return 'Mintlify';
 
-	const product = googleProducts[host.split('.')[0]] ?? 'Google Docs';
-	if (host.split('.')[0] !== 'docs') return product;
+	if (host.endsWith('google.com')) {
+		const product = googleProducts[host.split('.')[0]] ?? 'Google Docs';
+		if (host.split('.')[0] !== 'docs') return product;
 
-	return googlePaths[url.pathname.split('/')[1] ?? ''] ?? 'Google Docs';
+		return googlePaths[url.pathname.split('/')[1] ?? ''] ?? 'Google Docs';
+	}
+
+	// Anywhere else is named after its host, so the link still reads as valid.
+	return host.replace(/^www\./, '');
 }
 
 export function documentationIcon(entry: DocumentationType): string {

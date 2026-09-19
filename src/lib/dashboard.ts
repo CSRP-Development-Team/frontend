@@ -1,6 +1,5 @@
 import AlarmClock from '@lucide/svelte/icons/alarm-clock';
 import BellOff from '@lucide/svelte/icons/bell-off';
-import Bot from '@lucide/svelte/icons/bot';
 import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 import CalendarRange from '@lucide/svelte/icons/calendar-range';
 import ClipboardList from '@lucide/svelte/icons/clipboard-list';
@@ -67,14 +66,6 @@ export const dashboardPages: DashboardPage[] = [
 		group: 'Server',
 		description: 'The public page showing your live server.',
 		keywords: ['overview', 'public', 'live', 'status page', 'share', 'players', 'panels']
-	},
-	{
-		slug: 'whitelabel',
-		icon: Bot,
-		label: 'Whitelabel',
-		group: 'Server',
-		description: 'Run CSRP Moderation under your own bot branding.',
-		keywords: ['whitelabel', 'branding', 'bot name', 'avatar', 'banner', 'bio', 'appearance']
 	},
 	{
 		slug: 'anti-ping',

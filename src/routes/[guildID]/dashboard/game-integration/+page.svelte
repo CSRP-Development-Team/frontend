@@ -316,7 +316,9 @@
 	}}
 />
 
-<PageHeader description="Connect your ER:LC server and decide what CSRP Moderation does inside it." />
+<PageHeader
+	description="Connect your ER:LC server and decide what CSRP Moderation does inside it."
+/>
 
 <div class="mt-8 flex flex-col gap-6">
 	<Card
@@ -342,7 +344,8 @@
 					{:else}
 						<p class="font-medium">Server linked</p>
 						<p class="mt-1 text-sm text-muted">
-							CSRP Moderation could not reach it just now, so it may be offline or the key may have been reset.
+							CSRP Moderation could not reach it just now, so it may be offline or the key may have
+							been reset.
 						</p>
 					{/if}
 				</div>
@@ -540,7 +543,10 @@
 		</div>
 	</Card>
 
-	<Card title="Moderation" description="How CSRP Moderation behaves when your staff moderate in game.">
+	<Card
+		title="Moderation"
+		description="How CSRP Moderation behaves when your staff moderate in game."
+	>
 		<div class="divide-y divide-line">
 			<Row
 				label="Elevation required"
@@ -606,24 +612,25 @@
 					label="Sniper distance"
 					description="Map units between killer and victim that no normal weapon could cross."
 				>
-					<Input
-						type="number"
-						min={0}
-						bind:value={form.value.sniper_distance}
-						suffix="map units"
-					/>
+					<Input type="number" min={0} bind:value={form.value.sniper_distance} suffix="map units" />
 				</Row>
 
 				<Row
 					label="Sniper repeats"
 					description="How many long range kills it takes before an alert is raised."
 				>
-					<Input type="number" min={1} max={10} bind:value={form.value.sniper_repeats} suffix="kills" />
+					<Input
+						type="number"
+						min={1}
+						max={10}
+						bind:value={form.value.sniper_repeats}
+						suffix="kills"
+					/>
 				</Row>
 
 				<Row
 					label="Teleport distance"
-					description="Map units a player can cross in one 15 second scan without a teleport command explaining it. Ordinary driving is around 650 and the whole map is 3121 across. Flashes them yellow on the map."
+					description="Map units a player can cross in one 15 second scan without a teleport command explaining it. A car at top speed covers roughly 1500, so set this above that to avoid flagging fast driving. The whole map is 3121 across. Set 0 to turn the check off. Flashes them yellow on the map."
 				>
 					<Input
 						type="number"
@@ -712,8 +719,8 @@
 
 		{#if missingShiftType}
 			<Callout tone="warning">
-				Nothing is named {form.value.automatic_shifts.shift_type} in your shift types any more, so CSRP Moderation
-				falls back to Default. Pick one that still exists.
+				Nothing is named {form.value.automatic_shifts.shift_type} in your shift types any more, so CSRP
+				Moderation falls back to Default. Pick one that still exists.
 			</Callout>
 		{/if}
 	</Card>
@@ -1058,8 +1065,8 @@
 		</div>
 
 		<Callout tone="warning">
-			CSRP Moderation checks avatars against its own built-in list of items, so blocked items are saved but not
-			read yet. Allowed items already work.
+			CSRP Moderation checks avatars against its own built-in list of items, so blocked items are
+			saved but not read yet. Allowed items already work.
 		</Callout>
 	</Card>
 
@@ -1310,8 +1317,8 @@
 		</div>
 
 		<Callout tone="warning">
-			CSRP Moderation does not read the master switch or the minimum player count yet, so per-team rules apply
-			on their own for now.
+			CSRP Moderation does not read the master switch or the minimum player count yet, so per-team
+			rules apply on their own for now.
 		</Callout>
 	</Card>
 </div>
@@ -1684,8 +1691,8 @@
 				</label>
 
 				<p class="mt-3 text-sm text-muted">
-					Nothing is saved yet. CSRP Moderation looks the server up first so you can confirm it is the right
-					one.
+					Nothing is saved yet. CSRP Moderation looks the server up first so you can confirm it is
+					the right one.
 				</p>
 			{/if}
 		</div>

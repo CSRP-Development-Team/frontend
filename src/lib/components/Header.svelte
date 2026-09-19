@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import CloudCog from '@lucide/svelte/icons/cloud-cog';
-	import CreditCard from '@lucide/svelte/icons/credit-card';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
 	import Search from '@lucide/svelte/icons/search';
@@ -290,16 +289,6 @@
 								Settings
 							</a>
 
-							<a
-								href={resolve('/billing')}
-								role="menuitem"
-								onclick={() => (menu = false)}
-								class="flex w-full items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-white/5"
-							>
-								<CreditCard class="h-4 w-4 text-muted" />
-								Billing
-							</a>
-
 							<form method="POST" action="/logout" class="border-t border-line">
 								<button
 									type="submit"
@@ -446,15 +435,6 @@
 						>
 							<Settings class="h-4 w-4 text-muted" />
 							Settings
-						</a>
-
-						<a
-							href={resolve('/billing')}
-							onclick={() => (open = false)}
-							class="flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-sm transition-colors hover:bg-white/5"
-						>
-							<CreditCard class="h-4 w-4 text-muted" />
-							Billing
 						</a>
 
 						<form method="POST" action="/logout">

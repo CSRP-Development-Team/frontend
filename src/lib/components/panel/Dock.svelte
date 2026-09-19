@@ -5,6 +5,7 @@
 	import Gauge from '@lucide/svelte/icons/gauge';
 	import LifeBuoy from '@lucide/svelte/icons/life-buoy';
 	import Megaphone from '@lucide/svelte/icons/megaphone';
+	import Terminal from '@lucide/svelte/icons/terminal';
 	import Plane from '@lucide/svelte/icons/plane';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Search from '@lucide/svelte/icons/search';
@@ -17,6 +18,7 @@
 	import { page } from '$app/state';
 	import type { ResolvedPathname } from '$app/types';
 	import Announcements from '$lib/components/panel/Announcements.svelte';
+	import Commands from '$lib/components/panel/Commands.svelte';
 	import Bolos from '$lib/components/panel/Bolos.svelte';
 	import Docs from '$lib/components/panel/Docs.svelte';
 	import Priorities from '$lib/components/panel/Priorities.svelte';
@@ -51,7 +53,8 @@
 		requests: 'View staff assistance requests',
 		bolos: 'Players to look out for',
 		docs: 'Access documentation resources',
-		announcements: 'Send global announcements'
+		announcements: 'Send global announcements',
+		commands: 'Run a command in game'
 	};
 
 	const panes = $derived([
@@ -71,7 +74,8 @@
 						label: 'Announcements',
 						icon: Megaphone,
 						count: panel.announcements.length
-					}
+					},
+					{ id: 'commands', label: 'Commands', icon: Terminal, count: 0 }
 				]
 			: [])
 	]);
@@ -351,6 +355,8 @@
 					<Docs {documentation} />
 				{:else if open === 'announcements'}
 					<Announcements {panel} />
+				{:else if open === 'commands'}
+					<Commands {panel} />
 				{/if}
 			</div>
 		{/if}

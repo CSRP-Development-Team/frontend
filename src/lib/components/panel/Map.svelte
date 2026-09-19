@@ -23,6 +23,7 @@
 	let full = $state(false);
 	let dragging = $state(false);
 	let moved = $state(false);
+	let captured = false;
 	let frameWidth = $state(0);
 	let frameHeight = $state(0);
 
@@ -69,8 +70,8 @@
 
 		dragging = true;
 		moved = false;
+		captured = false;
 		origin = { x: event.clientX, y: event.clientY, offsetX: offset.x, offsetY: offset.y };
-		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
 	}
 
 	function move(event: PointerEvent) {
@@ -84,12 +85,24 @@
 
 		if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) moved = true;
 
+		// Capture only once this is really a pan. Capturing on pointerdown sends
+		// the click to this container instead of the dot that was pressed, which
+		// is why selecting a player used to do nothing.
+		if (moved && !captured) {
+			(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+			captured = true;
+		}
+
 		offset = clampOffset({ x: origin.offsetX + dx, y: origin.offsetY + dy }, zoom);
 	}
 
 	function up(event: PointerEvent) {
 		dragging = false;
-		(event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
+
+		if (captured) {
+			(event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
+			captured = false;
+		}
 	}
 
 	function reset() {

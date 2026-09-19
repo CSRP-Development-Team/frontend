@@ -100,9 +100,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'The name must be between 3 and 50 characters.' });
 		}
 		if (!validDocumentationUrl(url)) {
-			return fail(400, {
-				message: 'The link must be a Google services, GitBook or Mintlify HTTPS link.'
-			});
+			return fail(400, { message: 'The link must be a full https link.' });
 		}
 		if (!punishmentLevels.some((level) => level.value === punishmentLevel)) {
 			return fail(400, { message: 'Pick who this documentation applies to.' });

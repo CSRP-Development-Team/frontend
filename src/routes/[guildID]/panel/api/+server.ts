@@ -272,6 +272,22 @@ const commands: Record<string, Command> = {
 		}
 	},
 
+	'command.run': {
+		level: managementLevel,
+		run: (access, body) => {
+			const command = str(body.command).trim();
+			if (!command) return Promise.resolve(bad('Type a command to run.'));
+			if (command.length > 200) return Promise.resolve(bad('That command is too long.'));
+
+			return forward(
+				access,
+				`/${access.guildId}/RunCommand`,
+				{ method: 'POST', body: JSON.stringify({ command }) },
+				'Command sent to the server.'
+			);
+		}
+	},
+
 	'priority.update': {
 		run: (access, body) => {
 			const id = str(body.id);

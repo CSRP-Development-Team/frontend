@@ -2,6 +2,15 @@ import type { Moderation } from './server/panel';
 
 export const perPage = 20;
 
+/**
+ * Completing a BOLO rewrites its reason rather than deleting the record, so
+ * this phrase is what marks one as done. Both the BOLO pane and the pinned
+ * rows at the top of the history read it, and they have to agree.
+ */
+export function boloCompleted(entry: Moderation): boolean {
+	return entry.reason.toLowerCase().includes('marked as complete');
+}
+
 const pagesPerChunk = 5;
 const chunkSize = perPage * pagesPerChunk;
 const prefetchWithin = 2;
@@ -121,7 +130,7 @@ export class Punishments {
 
 		const page = await this.#fetch(this.#query({ skip: '0', limit: String(boloLimit) }, 'BOLO'));
 
-		this.bolos = page?.rows ?? [];
+		this.bolos = (page?.rows ?? []).filter((entry) => !boloCompleted(entry));
 	}
 
 	ensure(page: number): void {

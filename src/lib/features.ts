@@ -1,6 +1,5 @@
 import AlarmClock from '@lucide/svelte/icons/alarm-clock';
 import BellOff from '@lucide/svelte/icons/bell-off';
-import Bot from '@lucide/svelte/icons/bot';
 import CalendarOff from '@lucide/svelte/icons/calendar-off';
 import ClipboardList from '@lucide/svelte/icons/clipboard-list';
 import Clock4 from '@lucide/svelte/icons/clock-4';
@@ -318,18 +317,6 @@ export const features: Feature[] = [
 			'Choose which panels are public'
 		],
 		icon: TvMinimal
-	},
-	{
-		slug: 'whitelabel',
-		title: 'Whitelabel',
-		group: 'Server',
-		summary: 'Run CSRP Moderation under your own bot name, avatar and banner.',
-		body: [
-			'Whitelabel puts your branding on the bot itself. Members see your name, your avatar and your banner in the member list and on every message it sends.',
-			'Everything underneath is still CSRP Moderation, so features and updates arrive the same way they always have.'
-		],
-		points: ['Your own bot name and avatar', 'Custom banner and bio', 'Applies across your server'],
-		icon: Bot
 	},
 	{
 		slug: 'anti-ping',

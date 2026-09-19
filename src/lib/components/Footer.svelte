@@ -2,7 +2,6 @@
 	import Activity from '@lucide/svelte/icons/activity';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import Lock from '@lucide/svelte/icons/lock';
-	import Palette from '@lucide/svelte/icons/palette';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -28,7 +27,6 @@
 			links: [
 				{ label: 'Dashboard', href: resolve('/guilds'), icon: LayoutDashboard },
 				{ label: 'Features', href: resolve('/features'), icon: Sparkles },
-				{ label: 'Whitelabel', href: resolve('/whitelabel'), icon: Palette },
 				{ label: 'Status', href: resolve('/status'), icon: Activity }
 			]
 		},
