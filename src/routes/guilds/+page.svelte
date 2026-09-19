@@ -368,7 +368,7 @@
 								<span
 									class="rounded-full border border-[#5799ef]/25 bg-[#5799ef]/10 px-2 py-0.5 text-[11px] font-semibold text-[#5799ef]"
 								>
-									CSRP Main Server
+									Main Server
 								</span>
 							{:else if affiliates.has(guild.id)}
 								<span
