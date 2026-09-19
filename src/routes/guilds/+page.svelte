@@ -374,7 +374,7 @@
 								<span
 									class="rounded-full border border-[#db514d]/25 bg-[#db514d]/10 px-2 py-0.5 text-[11px] font-semibold text-[#db514d]"
 								>
-									Affiliate
+									Department Server
 								</span>
 							{/if}
 						</div>
