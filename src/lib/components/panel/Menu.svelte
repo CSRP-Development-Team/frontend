@@ -8,6 +8,7 @@
 		href?: string;
 		action?: () => void;
 		divider?: boolean;
+		danger?: boolean;
 	}
 
 	let {
@@ -79,7 +80,9 @@
 			<button
 				type="button"
 				onclick={() => choose(item)}
-				class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-white/8 hover:text-white"
+				class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors {item.danger
+					? 'text-red-300 hover:bg-red-400/10'
+					: 'text-muted hover:bg-white/8 hover:text-white'}"
 			>
 				<item.icon class="h-4 w-4 shrink-0" />
 				{item.label}

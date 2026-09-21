@@ -6,6 +6,7 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Siren from '@lucide/svelte/icons/siren';
 	import X from '@lucide/svelte/icons/x';
+	import Menu, { type MenuItem } from '$lib/components/panel/Menu.svelte';
 	import { ago, type Panel } from '$lib/panelClient.svelte';
 	import type { TodoItem } from '$lib/server/panel';
 
@@ -14,6 +15,7 @@
 	const todo = $derived(panel.snapshot.todo);
 
 	let showDone = $state(false);
+	let menu = $state<{ x: number; y: number; items: MenuItem[] } | null>(null);
 	let expanded = $state<Record<string, boolean>>({});
 
 	interface Victim {
@@ -61,6 +63,22 @@
 	function clock(value: number): string {
 		const minutes = Math.floor(value / 60);
 		return `${minutes}:${String(value % 60).padStart(2, '0')}`;
+	}
+
+	function openActions(event: MouseEvent, item: TodoItem) {
+		const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+
+		// Anchored under the button, right aligned, so it never covers the row.
+		menu = {
+			x: Math.max(8, box.right - 168),
+			y: box.bottom + 6,
+			items: item.actions.map((action) => ({
+				label: actionLabels[action] ?? action,
+				icon: actionIcons[action as keyof typeof actionIcons] ?? Check,
+				danger: action === 'ban',
+				action: () => resolve(item, action)
+			}))
+		};
 	}
 
 	function resolve(item: TodoItem, action: string) {
@@ -117,23 +135,18 @@
 							</span>
 						{/if}
 
-						<div class="flex items-center gap-1.5">
-							{#each item.actions as action (action)}
-								{@const Icon = actionIcons[action as keyof typeof actionIcons]}
-								<button
-									type="button"
-									disabled={!!panel.pending}
-									onclick={() => resolve(item, action)}
-									class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 {action ===
-									'ban'
-										? 'border-red-400/40 bg-red-400/10 text-red-300 hover:bg-red-400/20'
-										: 'border-line bg-white/5 hover:bg-white/10'}"
-								>
-									{#if Icon}<Icon class="h-3.5 w-3.5" />{/if}
-									{actionLabels[action] ?? action}
-								</button>
-							{/each}
-						</div>
+						{#if item.actions.length}
+							<button
+								type="button"
+								disabled={!!panel.pending}
+								onclick={(event) => openActions(event, item)}
+								aria-label="Actions for {item.subject.name}"
+								class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white/5 px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-white/10 disabled:opacity-50"
+							>
+								Actions
+								<ChevronDown class="h-3.5 w-3.5" />
+							</button>
+						{/if}
 					</div>
 				</div>
 
@@ -211,3 +224,7 @@
 		</div>
 	{/if}
 </div>
+
+{#if menu}
+	<Menu x={menu.x} y={menu.y} items={menu.items} close={() => (menu = null)} />
+{/if}
