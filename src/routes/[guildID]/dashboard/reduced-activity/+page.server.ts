@@ -7,6 +7,7 @@ export interface ReducedActivitySettings {
 	enabled: boolean;
 	channel: string;
 	ra_role: string[];
+	ra_mentioned_roles: string[];
 }
 
 function read(raw: Record<string, unknown>): ReducedActivitySettings {
@@ -16,7 +17,8 @@ function read(raw: Record<string, unknown>): ReducedActivitySettings {
 	return {
 		enabled: 'enabled' in reduced ? bool(reduced.enabled) : bool(staff.enabled),
 		channel: id(reduced.channel),
-		ra_role: ids(staff.ra_role)
+		ra_role: ids(staff.ra_role),
+		ra_mentioned_roles: ids(staff.ra_mentioned_roles)
 	};
 }
 
@@ -43,7 +45,10 @@ export const actions: Actions = {
 			token,
 			guild.id,
 			{
-				staff_management: { ra_role: settings.ra_role },
+				staff_management: {
+					ra_role: settings.ra_role,
+					ra_mentioned_roles: settings.ra_mentioned_roles
+				},
 				reduced_activity: { enabled: settings.enabled, channel: settings.channel }
 			},
 			'reduced-activity'

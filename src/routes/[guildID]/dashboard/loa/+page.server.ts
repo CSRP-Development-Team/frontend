@@ -17,6 +17,7 @@ export interface LoaSettings {
 	enabled: boolean;
 	channel: string;
 	loa_role: string[];
+	loa_mentioned_roles: string[];
 }
 
 function read(raw: Record<string, unknown>): LoaSettings {
@@ -25,7 +26,8 @@ function read(raw: Record<string, unknown>): LoaSettings {
 	return {
 		enabled: bool(staff.enabled),
 		channel: id(staff.channel),
-		loa_role: ids(staff.loa_role)
+		loa_role: ids(staff.loa_role),
+		loa_mentioned_roles: ids(staff.loa_mentioned_roles)
 	};
 }
 

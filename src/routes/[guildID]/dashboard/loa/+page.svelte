@@ -170,6 +170,14 @@
 			<Row label="Leave of Absence Role" description="Applied while a staff member is on leave.">
 				<Roles bind:selected={form.value.loa_role} placeholder="No role" single />
 			</Row>
+
+			<Row
+				label="Ping on a new request"
+				description="Roles mentioned in the requests channel when leave is filed, so it is not missed."
+				wide
+			>
+				<Roles bind:selected={form.value.loa_mentioned_roles} placeholder="No roles" />
+			</Row>
 		</div>
 
 		<Callout>

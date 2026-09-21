@@ -42,6 +42,14 @@
 			>
 				<Roles bind:selected={form.value.ra_role} placeholder="No role" single />
 			</Row>
+
+			<Row
+				label="Ping on a new request"
+				description="Roles mentioned in the requests channel when reduced activity is filed."
+				wide
+			>
+				<Roles bind:selected={form.value.ra_mentioned_roles} placeholder="No roles" />
+			</Row>
 		</div>
 
 		<Callout tone="warning">
