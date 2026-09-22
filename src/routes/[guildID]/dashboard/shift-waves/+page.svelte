@@ -295,6 +295,13 @@
 		</Row>
 
 		<Row
+			label="Skip members on leave"
+			description="Approved leave or reduced activity that is still running means no point is raised for that wave."
+		>
+			<Switch bind:checked={form.value.inactivity.skip_leave} />
+		</Row>
+
+		<Row
 			label="Remove staff roles on termination"
 			description="Takes their staff and on-duty roles off. Voiding a point does not put them back."
 		>
@@ -324,10 +331,7 @@
 			</a>
 		</Row>
 
-		<Callout tone="warning">
-			A member only ever holds one tier role at a time. Members on approved leave are skipped, since
-			their quota was already waived.
-		</Callout>
+		<Callout tone="warning">A member only ever holds one tier role at a time.</Callout>
 	</Card>
 
 	<Card title="Past waves" description="Every wave that has closed, newest first.">

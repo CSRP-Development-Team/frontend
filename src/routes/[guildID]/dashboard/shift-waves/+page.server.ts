@@ -24,6 +24,7 @@ export interface InactivitySettings {
 	strike_role: string;
 	termination_role: string;
 	strip_roles: boolean;
+	skip_leave: boolean;
 	channel: string;
 	direct_message: boolean;
 }
@@ -63,6 +64,7 @@ function readInactivity(raw: Record<string, unknown>): InactivitySettings {
 		strike_role: id(stored.strike_role),
 		termination_role: id(stored.termination_role),
 		strip_roles: stored.strip_roles !== false,
+		skip_leave: stored.skip_leave !== false,
 		channel: id(stored.channel),
 		direct_message: bool(stored.direct_message)
 	};
@@ -83,6 +85,7 @@ function writeInactivity(input: Record<string, unknown>): InactivitySettings {
 		strike_role: id(input.strike_role),
 		termination_role: id(input.termination_role),
 		strip_roles: bool(input.strip_roles),
+		skip_leave: bool(input.skip_leave),
 		channel: id(input.channel),
 		direct_message: bool(input.direct_message)
 	};
