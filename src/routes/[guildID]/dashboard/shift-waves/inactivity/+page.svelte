@@ -40,8 +40,12 @@
 		return 'text-muted ring-line bg-white/5';
 	}
 
-	function reason(points: { quota: number; waveNumber: number }): string {
-		return `Did not meet the quota of ${duration(points.quota)} during wave #${points.waveNumber}`;
+	function reason(point: { quota: number; waveNumber: number; reason: string }): string {
+		// Points brought in from elsewhere carry their own wording, since they
+		// have no wave of ours to refer to.
+		if (point.reason) return point.reason;
+
+		return `Did not meet the quota of ${duration(point.quota)} during wave #${point.waveNumber}`;
 	}
 
 	function control(id: string, done: string) {

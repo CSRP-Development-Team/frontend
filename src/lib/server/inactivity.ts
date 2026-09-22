@@ -10,6 +10,7 @@ export interface ActivityPoint {
 	awardedAt: number;
 	seconds: number;
 	quota: number;
+	reason: string;
 	voided: boolean;
 	voidedByUsername: string;
 	voidedAt: number;
@@ -54,6 +55,7 @@ function readPoint(raw: Record<string, unknown>): ActivityPoint {
 		awardedAt: number(raw.awarded_at),
 		seconds: number(raw.seconds),
 		quota: number(raw.quota),
+		reason: string(raw.reason),
 		voided: raw.voided === true,
 		voidedByUsername: string(raw.voided_by_username),
 		voidedAt: number(raw.voided_at)
