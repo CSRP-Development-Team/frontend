@@ -5,6 +5,7 @@ import { TtlCache } from './cache';
 
 export const sessionCookie = env.ENVIRONMENT === 'staging' ? 'authTokenStaging' : 'authToken';
 export const returnCookie = 'authReturn';
+export const desktopCookie = 'authDesktop';
 export const sessionMaxAge = 30 * 24 * 60 * 60;
 export const afterLogin = '/guilds';
 
