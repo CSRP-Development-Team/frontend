@@ -140,7 +140,11 @@ const handleGuard: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	if (event.locals.token && event.url.pathname === '/login') {
+	if (
+		event.locals.token &&
+		event.url.pathname === '/login' &&
+		event.url.searchParams.get('desktop') !== '1'
+	) {
 		if (await event.locals.session) {
 			redirect(303, safeReturnTo(event.url.searchParams.get('returnTo')));
 		}
