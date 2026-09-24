@@ -158,9 +158,8 @@
 		{/if}
 
 		<p class="mt-8 text-center text-xs leading-relaxed text-muted">
-			Windows and macOS builds are not signed yet, so both will warn you the first time. On Windows
-			choose More info, then Run anyway. On macOS open the app from its right click menu instead of
-			double clicking it.
+			The macOS build is signed and notarized by Apple, so it opens like any other app. The Windows
+			build is not signed yet and warns you the first time: choose More info, then Run anyway.
 		</p>
 	{/if}
 </section>
