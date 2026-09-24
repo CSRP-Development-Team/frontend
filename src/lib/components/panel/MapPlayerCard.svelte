@@ -25,7 +25,8 @@
 	let loading = $state(true);
 
 	const width = 300;
-	const height = 430;
+
+	let height = $state(430);
 
 	const style = $derived(
 		[
@@ -106,9 +107,10 @@
 <div
 	{style}
 	transition:fade={{ duration: 90 }}
-	class="fixed z-50 overflow-hidden rounded-xl border border-line bg-surface shadow-2xl shadow-black/50"
+	bind:clientHeight={height}
+	class="fixed z-50 flex max-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl shadow-black/50"
 >
-	<div class="flex items-start gap-3 border-b border-line p-4">
+	<div class="flex shrink-0 items-start gap-3 border-b border-line p-4">
 		{#if profile?.avatarUrl}
 			<img
 				src={profile.avatarUrl}
@@ -160,13 +162,15 @@
 	</div>
 
 	{#if player.flagged}
-		<p class="flex items-start gap-2 border-b border-line bg-yellow-400/5 px-4 py-2.5 text-xs">
+		<p
+			class="flex shrink-0 items-start gap-2 border-b border-line bg-yellow-400/5 px-4 py-2.5 text-xs"
+		>
 			<TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0 text-yellow-300" />
 			<span class="text-yellow-200/90">{player.flagReason}</span>
 		</p>
 	{/if}
 
-	<dl class="grid grid-cols-2 gap-px border-b border-line bg-line">
+	<dl class="grid shrink-0 grid-cols-2 gap-px border-b border-line bg-line">
 		<div class="bg-surface px-4 py-2.5">
 			<dt class="text-[11px] text-muted">Wanted</dt>
 			<dd class="mt-0.5 flex items-center gap-0.5">
@@ -191,7 +195,7 @@
 		</div>
 	</dl>
 
-	<div class="grid grid-cols-3 gap-px border-b border-line bg-line">
+	<div class="grid shrink-0 grid-cols-3 gap-px border-b border-line bg-line">
 		{#each [{ label: 'Friends', value: profile?.friends }, { label: 'Followers', value: profile?.followers }, { label: 'Roblox ID', value: player.id }] as tile (tile.label)}
 			<div class="bg-surface px-3 py-2.5 text-center">
 				<p class="text-[11px] text-muted">{tile.label}</p>
@@ -206,7 +210,7 @@
 		{/each}
 	</div>
 
-	<div class="max-h-52 overflow-y-auto p-3">
+	<div class="min-h-0 flex-1 overflow-y-auto p-3">
 		{#each groups as group (group.label)}
 			<p class="mt-3 text-[11px] text-muted first:mt-0">{group.label}</p>
 			<div class="mt-1.5 flex flex-wrap gap-1.5">
