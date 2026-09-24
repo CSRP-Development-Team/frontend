@@ -3,6 +3,7 @@
 	import Download from '@lucide/svelte/icons/download';
 	import Monitor from '@lucide/svelte/icons/monitor';
 	import Terminal from '@lucide/svelte/icons/terminal';
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Footer from '$lib/components/Footer.svelte';
 	import Meta from '$lib/components/Meta.svelte';
@@ -20,7 +21,6 @@
 	const others = $derived(downloads.filter((asset) => asset !== primary));
 
 	let showAll = $state(false);
-	let started = $state(false);
 
 	function href(asset: Asset): string {
 		return resolve('/download/[assetID]', { assetID: String(asset.id) });
@@ -38,9 +38,8 @@
 		return family === 'macos' ? 'macOS' : 'Linux';
 	}
 
-	$effect(() => {
-		if (started || !primary) return;
-		started = true;
+	onMount(() => {
+		if (!startAt) return;
 
 		const timer = setTimeout(() => {
 			window.location.href = startAt;
