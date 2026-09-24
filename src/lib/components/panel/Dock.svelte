@@ -29,11 +29,13 @@
 	let {
 		panel,
 		now,
-		documentation
+		documentation,
+		open = $bindable('')
 	}: {
 		panel: Panel;
 		now: number;
 		documentation: Documentation[];
+		open?: string;
 	} = $props();
 
 	interface Jump {
@@ -43,7 +45,6 @@
 		run: () => void;
 	}
 
-	let open = $state('');
 	let query = $state('');
 	let index = $state(0);
 	let search = $state<HTMLInputElement>();
@@ -137,7 +138,7 @@
 	});
 
 	function show(id: string) {
-		open = id;
+		open = panes.some((item) => item.id === id) ? id : '';
 		query = '';
 		index = 0;
 	}

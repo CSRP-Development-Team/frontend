@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Gavel from '@lucide/svelte/icons/gavel';
 	import Home from '@lucide/svelte/icons/home';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import LogIn from '@lucide/svelte/icons/log-in';
@@ -17,7 +18,8 @@
 	import type { ResolvedPathname } from '$app/types';
 	import { administratorLevel, landingSlug } from '$lib/dashboard';
 	import type { Guild } from '$lib/server/guilds';
-	import { modLabel } from '$lib/shortcuts';
+	import { intents } from '$lib/intents.svelte';
+	import { leader, modLabel, sequences } from '$lib/shortcuts';
 
 	interface Command {
 		label: string;
@@ -65,6 +67,31 @@
 	let restoring = false;
 
 	const signedIn = $derived(Boolean(page.data.signedIn));
+	const activeGuild = $derived(page.params.guildID ?? '');
+	const onPanel = $derived(page.url.pathname.includes('/panel'));
+
+	let waiting = $state(false);
+	let waitTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function armLeader() {
+		waiting = true;
+		clearTimeout(waitTimer);
+		waitTimer = setTimeout(() => (waiting = false), 1500);
+	}
+
+	function disarmLeader() {
+		waiting = false;
+		clearTimeout(waitTimer);
+	}
+
+	function runIntent(intent: (typeof sequences)[number]['intent']) {
+		if (!activeGuild) return;
+
+		open = false;
+		intents.request(intent);
+
+		if (!onPanel) goto(resolve('/[guildID]/panel', { guildID: activeGuild }));
+	}
 
 	function loadRecent() {
 		try {
@@ -272,6 +299,18 @@
 			});
 		}
 
+		if (activeGuild) {
+			for (const entry of sequences) {
+				list.push({
+					label: entry.label,
+					section: 'Actions',
+					hint: `${leader} ${entry.key}`,
+					icon: entry.intent.kind === 'punish' ? Gavel : ChevronRight,
+					run: () => runIntent(entry.intent)
+				});
+			}
+		}
+
 		for (const guild of guilds) {
 			list.push({
 				label: guild.name,
@@ -401,6 +440,29 @@
 
 		if (typing(event.target)) return;
 
+		if (waiting && !mod) {
+			const match = sequences.find((entry) => entry.key === event.key.toLowerCase());
+			disarmLeader();
+
+			if (match) {
+				event.preventDefault();
+				runIntent(match.intent);
+			}
+			return;
+		}
+
+		if (!mod && event.key === '?') {
+			event.preventDefault();
+			intents.showHelp();
+			return;
+		}
+
+		if (!mod && event.key.toLowerCase() === leader && activeGuild) {
+			event.preventDefault();
+			armLeader();
+			return;
+		}
+
 		if (mod && event.key === ',') {
 			event.preventDefault();
 			if (signedIn) navigate(resolve('/settings'));
@@ -421,6 +483,21 @@
 </script>
 
 <svelte:window onkeydown={keydown} />
+
+{#if waiting}
+	<div
+		class="fixed bottom-6 left-1/2 z-60 -translate-x-1/2 rounded-lg border border-line bg-surface px-4 py-2 text-xs shadow-lg"
+		transition:fade={{ duration: 120 }}
+	>
+		<span class="font-semibold">{leader}</span>
+		<span class="text-muted">then</span>
+		{#each sequences as entry, i (entry.key)}
+			{#if i > 0}<span class="text-muted">&middot;</span>{/if}
+			<span class="font-semibold">{entry.key}</span>
+			<span class="text-muted">{entry.label}</span>
+		{/each}
+	</div>
+{/if}
 
 {#if open}
 	<div

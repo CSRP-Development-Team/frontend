@@ -22,6 +22,7 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Tooltip from '$lib/components/Tooltip.svelte';
+	import { intents } from '$lib/intents.svelte';
 	import Dock from '$lib/components/panel/Dock.svelte';
 	import Logs from '$lib/components/panel/Logs.svelte';
 	import Menu, { type MenuItem } from '$lib/components/panel/Menu.svelte';
@@ -83,6 +84,23 @@
 	let menu = $state<{ x: number; y: number; pane: PaneId | null } | null>(null);
 	let playerMenu = $state<{ x: number; y: number; player: MapPlayer } | null>(null);
 	let prefill = $state<PunishRequest | null>(null);
+	let punish = $state<Punish>();
+	let dockPane = $state('');
+
+	$effect(() => {
+		const intent = intents.pending;
+		if (!intent) return;
+
+		intents.clear();
+
+		if (intent.kind === 'pane') {
+			dockPane = intent.id;
+			return;
+		}
+
+		dockPane = '';
+		punish?.focus();
+	});
 	let floor = $state(0);
 
 	const tabs = [
@@ -496,6 +514,7 @@
 			loading={!panel.ready}
 		>
 			<Punish
+				bind:this={punish}
 				{panel}
 				punishmentTypes={panelOptions.punishmentTypes}
 				presets={panelOptions.presets}
@@ -841,7 +860,7 @@
 	/>
 {/if}
 
-<Dock {panel} {now} documentation={panelOptions.documentation} />
+<Dock {panel} {now} documentation={panelOptions.documentation} bind:open={dockPane} />
 
 <Speech
 	{panel}

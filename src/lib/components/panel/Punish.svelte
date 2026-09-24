@@ -40,6 +40,7 @@
 	}
 
 	let query = $state('');
+	let search = $state<HTMLInputElement>();
 	let target = $state<RobloxUser | null>(null);
 	let results = $state<RobloxUser[]>([]);
 	let searching = $state(false);
@@ -61,6 +62,11 @@
 	let uploading = $state(false);
 
 	const contextLimit = 5;
+
+	export function focus() {
+		search?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		search?.focus();
+	}
 
 	$effect(() => {
 		if (!type && punishmentTypes.length) type = punishmentTypes[0];
@@ -364,6 +370,7 @@
 			<div class="flex items-center gap-2 rounded-lg border border-line bg-white/5 px-3">
 				<Search class="h-4 w-4 shrink-0 text-muted" />
 				<input
+					bind:this={search}
 					bind:value={query}
 					oninput={() => {
 						highlight = -1;

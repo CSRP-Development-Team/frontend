@@ -6,6 +6,7 @@
 	import './layout.css';
 	import BetaNotice from '$lib/components/BetaNotice.svelte';
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
+	import ShortcutsHelp from '$lib/components/ShortcutsHelp.svelte';
 	import Header from '$lib/components/Header.svelte';
 	import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import Toaster from '$lib/components/Toaster.svelte';
@@ -25,7 +26,7 @@
 			void user.then((value) =>
 				toast(value ? `Signed in as ${value.username}, welcome in!` : 'Signed in', 'success')
 			);
-		//	beta?.show();
+			//	beta?.show();
 		},
 		logout: () => toast('Logged out successfully, see you soon!', 'success'),
 		error: () => toast('Failed to login, try again later.', 'error')
@@ -108,6 +109,7 @@
 <main>{@render children()}</main>
 {#if !bare}
 	<CommandPalette bind:this={palette} />
+	<ShortcutsHelp />
 	<BetaNotice bind:this={beta} />
 	{#if appPage}
 		<InstallPrompt />
