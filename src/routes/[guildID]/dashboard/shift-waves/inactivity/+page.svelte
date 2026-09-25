@@ -103,7 +103,7 @@
 					<li>
 						<div class="flex flex-wrap items-center gap-4 px-6 py-4">
 							<img
-								src={defaultAvatar(member.userId)}
+								src={member.avatarUrl || defaultAvatar(member.userId)}
 								alt=""
 								class="h-10 w-10 rounded-full"
 								loading="lazy"

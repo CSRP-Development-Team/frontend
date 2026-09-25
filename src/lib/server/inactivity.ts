@@ -1,5 +1,5 @@
 import { TtlCache } from './cache';
-import { call, type Reply } from './panel';
+import { call, getDiscordProfiles, type Reply } from './panel';
 
 export interface ActivityPoint {
 	id: string;
@@ -22,6 +22,7 @@ export interface InactivityMember {
 	points: number;
 	tier: string;
 	history: ActivityPoint[];
+	avatarUrl: string;
 }
 
 const ttl = 30_000;
@@ -68,7 +69,8 @@ function readMember(raw: Record<string, unknown>): InactivityMember {
 		username: string(raw.username) || 'Unknown member',
 		points: number(raw.points),
 		tier: string(raw.tier),
-		history: list(raw.history).map(readPoint)
+		history: list(raw.history).map(readPoint),
+		avatarUrl: ''
 	};
 }
 
@@ -90,6 +92,20 @@ export async function getInactivity(
 		const value = list(reply.body.members)
 			.map(readMember)
 			.filter((member) => member.userId);
+
+		const profiles = await getDiscordProfiles(
+			token,
+			value.map((member) => member.userId)
+		);
+
+		for (const member of value) {
+			const profile = profiles.get(member.userId);
+			if (!profile) continue;
+
+			member.avatarUrl = profile.avatarUrl;
+			if (member.username === 'Unknown member' && profile.username)
+				member.username = profile.username;
+		}
 
 		ledger.set(guildId, value);
 		return value;
