@@ -108,7 +108,7 @@
 								<td class="py-3 pr-4">
 									<div class="flex items-center gap-2.5">
 										<img
-											src={defaultAvatar(entry.userId)}
+											src={entry.avatarUrl || defaultAvatar(entry.userId)}
 											alt=""
 											class="h-7 w-7 rounded-full"
 											loading="lazy"

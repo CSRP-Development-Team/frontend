@@ -1,5 +1,5 @@
 import { TtlCache } from './cache';
-import { call, type Reply } from './panel';
+import { call, getDiscordProfiles, type Reply } from './panel';
 
 export interface WaveSummary {
 	id: string;
@@ -28,6 +28,7 @@ export interface WaveRanking {
 	moderations: number;
 	quota: number;
 	metQuota: boolean;
+	avatarUrl: string;
 }
 
 export interface WaveDetail extends WaveSummary {
@@ -89,7 +90,8 @@ function readRanking(raw: Record<string, unknown>): WaveRanking {
 		average: number(raw.average),
 		moderations: number(raw.moderations),
 		quota: number(raw.quota),
-		metQuota: raw.met_quota === true
+		metQuota: raw.met_quota === true,
+		avatarUrl: ''
 	};
 }
 
@@ -127,9 +129,23 @@ export async function getWave(
 	const reply = await call(token, `/${guildId}/GetShiftWave/${waveId}`, {}, 30_000);
 	if (reply?.status !== 200) return null;
 
+	const rankings = list(reply.body.rankings).map(readRanking);
+	const profiles = await getDiscordProfiles(
+		token,
+		rankings.map((entry) => entry.userId).filter(Boolean)
+	);
+
+	for (const entry of rankings) {
+		const profile = profiles.get(entry.userId);
+		if (!profile) continue;
+
+		entry.avatarUrl = profile.avatarUrl;
+		if (entry.username === 'Unknown member' && profile.username) entry.username = profile.username;
+	}
+
 	return {
 		...readSummary(reply.body),
-		rankings: list(reply.body.rankings).map(readRanking)
+		rankings
 	};
 }
 
