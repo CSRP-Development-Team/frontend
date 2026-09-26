@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ProofList from '$lib/components/ProofList.svelte';
+	import { extractProofs, stripProofs } from '$lib/proof';
 	import { formatDate } from '$lib/datetime';
 	import Gavel from '@lucide/svelte/icons/gavel';
 	import Search from '@lucide/svelte/icons/search';
@@ -214,7 +216,10 @@
 								<span class="ml-auto shrink-0 text-xs text-muted">{stamp(entry.epoch)}</span>
 							</div>
 
-							<p class="mt-2 text-sm whitespace-pre-wrap">{entry.reason}</p>
+							<p class="mt-2 text-sm whitespace-pre-wrap">
+								{stripProofs(entry.reason) || 'No reason given'}
+							</p>
+							<ProofList proofs={extractProofs(entry.reason)} compact />
 							<p class="mt-1.5 text-xs text-muted">
 								by {entry.moderator}
 								{#if entry.untilEpoch}

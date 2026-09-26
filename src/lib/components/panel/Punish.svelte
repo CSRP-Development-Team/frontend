@@ -11,8 +11,10 @@
 	import Duration from '$lib/components/settings/Duration.svelte';
 	import MultiSelect from '$lib/components/settings/MultiSelect.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
+	import ProofList from '$lib/components/ProofList.svelte';
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import { placement } from '$lib/dropdown';
+	import { uploadProof, withProofs, type Proof } from '$lib/proof';
 	import { stamp, teamColors, type Panel } from '$lib/panelClient.svelte';
 	import { toast } from '$lib/toast.svelte';
 	import { indexNames, matchNames, type SeenName } from '$lib/usernames';
@@ -60,6 +62,7 @@
 	let picker = $state<HTMLInputElement>();
 	let dropping = $state(false);
 	let uploading = $state(false);
+	let attached = $state<Proof[]>([]);
 
 	const contextLimit = 5;
 
@@ -308,38 +311,23 @@
 	async function upload(file: File | null | undefined) {
 		if (!file || uploading) return;
 
-		const body = new FormData();
-		body.append('file', file);
-
 		uploading = true;
+		const result = await uploadProof(panel.guildId, file);
+		uploading = false;
 
-		try {
-			const response = await fetch(`/api/upload/${panel.guildId}`, { method: 'POST', body });
-			const payload = (await response.json().catch(() => null)) as {
-				url?: string;
-				message?: string;
-			} | null;
-
-			if (!response.ok || !payload?.url) {
-				toast(payload?.message || 'That upload did not go through, try again shortly.', 'error');
-				return;
-			}
-
-			const name = file.name.replace(/\.[^.]+$/, '');
-			const proof = `[Proof - ${name}](${payload.url})`;
-
-			reason = reason.trim() ? `${reason.trim()}\n${proof}` : proof;
-			toast('Proof attached to the reason.', 'success');
-		} catch {
-			toast('That upload did not go through, try again shortly.', 'error');
-		} finally {
-			uploading = false;
+		if ('message' in result) {
+			toast(result.message, 'error');
+			return;
 		}
+
+		attached = [...attached, result.proof];
+		toast('Proof attached.', 'success');
 	}
 
 	function clear() {
 		chosen = [];
 		reason = '';
+		attached = [];
 	}
 
 	async function submit() {
@@ -352,7 +340,7 @@
 			userId: target.id,
 			username: target.username,
 			type,
-			reason,
+			reason: withProofs(reason, attached),
 			untilEpoch
 		});
 
@@ -677,10 +665,15 @@
 		<textarea
 			bind:value={reason}
 			rows="4"
-			placeholder="Reason, with [Proof - name](url) for evidence"
+			placeholder="Reason"
 			aria-label="Punishment reason"
 			class="w-full resize-none rounded-lg border border-line bg-white/5 px-3 py-2.5 text-sm placeholder:text-muted focus:border-line focus:ring-0"
 		></textarea>
+
+		<ProofList
+			proofs={attached}
+			onremove={(proof) => (attached = attached.filter((entry) => entry.url !== proof.url))}
+		/>
 
 		<div class="flex flex-wrap items-center gap-3">
 			<input
@@ -732,7 +725,7 @@
 
 			<button
 				type="button"
-				disabled={!reason.trim() || !!panel.pending}
+				disabled={(!reason.trim() && !attached.length) || !!panel.pending}
 				onclick={submit}
 				class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-85 disabled:opacity-50 pointer-coarse:py-3"
 			>

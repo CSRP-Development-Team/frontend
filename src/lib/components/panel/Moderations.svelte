@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
-	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Hash from '@lucide/svelte/icons/hash';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
@@ -11,11 +10,13 @@
 	import { untrack } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import Pager from '$lib/components/Pager.svelte';
+	import ProofList from '$lib/components/ProofList.svelte';
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import Filters from '$lib/components/panel/Filters.svelte';
 	import Menu, { type MenuItem } from '$lib/components/panel/Menu.svelte';
 	import ModerationInfo from '$lib/components/panel/ModerationInfo.svelte';
 	import { ago, stamp, tone, type Panel } from '$lib/panelClient.svelte';
+	import { extractProofs, stripProofs, withProofs, type Proof } from '$lib/proof';
 	import { Punishments, perPage } from '$lib/punishments.svelte';
 	import { toast } from '$lib/toast.svelte';
 	import type { Moderation } from '$lib/server/panel';
@@ -30,6 +31,7 @@
 	let to = $state('');
 	let editing = $state<Moderation | null>(null);
 	let reason = $state('');
+	let kept = $state<Proof[]>([]);
 	let menu = $state<{ x: number; y: number; entry: Moderation } | null>(null);
 
 	const searchDelay = 300;
@@ -40,17 +42,8 @@
 		...punishmentTypes.map((name) => ({ value: name, label: name }))
 	]);
 
-	const proofPattern = /\[([^\]]*)]\((https?:\/\/[^)\s]+)\)/g;
-
-	function proofs(text: string): { label: string; url: string }[] {
-		return [...text.matchAll(proofPattern)].map((match) => ({
-			label: match[1] || 'Proof',
-			url: match[2]
-		}));
-	}
-
 	function clean(text: string): string {
-		return text.replace(proofPattern, '').replace(/\s+/g, ' ').trim() || 'No reason given';
+		return stripProofs(text).replace(/\s+/g, ' ') || 'No reason given';
 	}
 
 	function isBolo(entry: Moderation): boolean {
@@ -93,7 +86,8 @@
 
 	function edit(entry: Moderation) {
 		editing = entry;
-		reason = entry.reason;
+		reason = stripProofs(entry.reason);
+		kept = extractProofs(entry.reason);
 	}
 
 	async function save() {
@@ -102,7 +96,7 @@
 		const done = await panel.act(`edit:${editing.id}`, {
 			action: 'moderation.update',
 			id: editing.id,
-			reason,
+			reason: withProofs(reason, kept),
 			type: editing.type
 		});
 
@@ -211,17 +205,7 @@
 
 				<p class="mt-1 text-sm text-muted">{clean(entry.reason)}</p>
 
-				{#each proofs(entry.reason) as proof (proof.url)}
-					<a
-						href={proof.url}
-						rel="noreferrer noopener nofollow"
-						target="_blank"
-						class="mt-1.5 mr-1.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white/5 px-2.5 py-1 text-[11px] font-medium transition-colors hover:bg-white/10"
-					>
-						{proof.label}
-						<ExternalLink class="h-3 w-3 text-muted" />
-					</a>
-				{/each}
+				<ProofList proofs={extractProofs(entry.reason)} compact />
 
 				<Tooltip text={stamp(entry.epoch)}>
 					<p class="mt-1.5 text-xs text-muted">
@@ -344,6 +328,11 @@
 			aria-label="Moderation reason"
 			class="mt-2 w-full resize-none rounded-lg border border-line bg-white/5 px-3 py-2 text-sm focus:border-line focus:ring-0"
 		></textarea>
+
+		<ProofList
+			proofs={kept}
+			onremove={(proof) => (kept = kept.filter((entry) => entry.url !== proof.url))}
+		/>
 
 		<div class="mt-2 flex gap-2">
 			<button

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ProofList from '$lib/components/ProofList.svelte';
+	import { extractProofs, stripProofs } from '$lib/proof';
 	import Info from '@lucide/svelte/icons/info';
 	import { fade } from 'svelte/transition';
 	import { precise, type Panel } from '$lib/panelClient.svelte';
@@ -205,7 +207,10 @@
 
 			<div>
 				<dt class="text-muted">Reason</dt>
-				<dd class="mt-0.5 wrap-break-word">{entry.reason}</dd>
+				<dd class="mt-0.5 wrap-break-word whitespace-pre-wrap">
+					{stripProofs(entry.reason) || 'No reason given'}
+				</dd>
+				<ProofList proofs={extractProofs(entry.reason)} />
 			</div>
 
 			<div>
