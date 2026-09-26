@@ -709,7 +709,9 @@ const avatarTtl = 30 * 60_000;
 const unknownUser = 'unknown';
 
 const robloxAvatars = new TtlCache<string>(avatarTtl);
-const discordProfiles = new TtlCache<{ avatarUrl: string; username: string }>(avatarTtl);
+const discordProfiles = new TtlCache<{ avatarUrl: string; username: string; handle: string }>(
+	avatarTtl
+);
 
 async function getRobloxAvatar(token: string, userId: string): Promise<string> {
 	if (!userId) return '';
@@ -733,8 +735,8 @@ async function getRobloxAvatar(token: string, userId: string): Promise<string> {
 export async function getDiscordProfile(
 	token: string,
 	discordId: string
-): Promise<{ avatarUrl: string; username: string }> {
-	const empty = { avatarUrl: discordFallbackAvatar, username: '' };
+): Promise<{ avatarUrl: string; username: string; handle: string }> {
+	const empty = { avatarUrl: discordFallbackAvatar, username: '', handle: '' };
 	if (!discordId) return empty;
 
 	const cached = discordProfiles.get(discordId);
@@ -749,7 +751,8 @@ export async function getDiscordProfile(
 		const profile = (list(reply?.body.Avatars)[0] ?? {}) as Record<string, unknown>;
 		const value = {
 			avatarUrl: text(profile.avatar_url, discordFallbackAvatar),
-			username: text(profile.username)
+			username: text(profile.username),
+			handle: text(profile.handle)
 		};
 
 		if (value.username && value.username !== unknownUser) {
@@ -763,8 +766,8 @@ export async function getDiscordProfile(
 export async function getDiscordProfiles(
 	token: string,
 	ids: string[]
-): Promise<Map<string, { avatarUrl: string; username: string }>> {
-	const found = new Map<string, { avatarUrl: string; username: string }>();
+): Promise<Map<string, { avatarUrl: string; username: string; handle: string }>> {
+	const found = new Map<string, { avatarUrl: string; username: string; handle: string }>();
 	const missing: string[] = [];
 
 	for (const id of ids) {
@@ -803,7 +806,11 @@ export async function getDiscordProfiles(
 			const username = text(raw.username);
 			if (!id || !username || username === unknownUser) continue;
 
-			const value = { avatarUrl: text(raw.avatar_url, discordFallbackAvatar), username };
+			const value = {
+				avatarUrl: text(raw.avatar_url, discordFallbackAvatar),
+				username,
+				handle: text(raw.handle)
+			};
 
 			discordProfiles.set(id, value);
 			found.set(id, value);

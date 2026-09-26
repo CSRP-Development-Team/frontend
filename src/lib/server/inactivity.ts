@@ -113,7 +113,8 @@ export async function getInactivity(
 			if (!profile) continue;
 
 			member.avatarUrl = profile.avatarUrl;
-			if (member.username === 'Unknown member' && profile.username)
+			if (profile.handle) member.username = profile.handle;
+			else if (member.username === 'Unknown member' && profile.username)
 				member.username = profile.username;
 		}
 
