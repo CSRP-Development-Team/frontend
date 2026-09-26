@@ -3,6 +3,7 @@
 	import Ban from '@lucide/svelte/icons/ban';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Gavel from '@lucide/svelte/icons/gavel';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
@@ -22,6 +23,7 @@
 	let open = $state('');
 	let running = $state('');
 	let confirming = $state<InactivityMember | null>(null);
+	let reinstating = $state<InactivityMember | null>(null);
 
 	const steps = $derived([
 		{ key: 'warning', label: 'Inactivity Warning', points: data.thresholds.warning },
@@ -160,6 +162,19 @@
 									>
 										<Gavel class="h-4 w-4" />
 										Terminate
+									</button>
+								</Tooltip>
+							{:else}
+								<Tooltip text={member.reinstateReason}>
+									<button
+										type="button"
+										disabled={running !== '' || !member.canReinstate}
+										aria-disabled={!member.canReinstate}
+										onclick={() => (reinstating = member)}
+										class="flex items-center gap-1.5 rounded-lg border border-green-400/30 bg-green-400/10 px-3 py-2 text-sm font-semibold text-green-300 transition-colors hover:bg-green-400/20 disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:py-3"
+									>
+										<RotateCcw class="h-4 w-4" />
+										Reinstate
 									</button>
 								</Tooltip>
 							{/if}
@@ -323,6 +338,53 @@
 				>
 					<Gavel class="h-4 w-4" />
 					Terminate
+				</button>
+			</form>
+		{/snippet}
+	</Modal>
+{/if}
+
+{#if reinstating}
+	{@const member = reinstating}
+	<Modal
+		title="Reinstate {member.username}?"
+		description="Their termination is lifted and it is announced. Their points are kept."
+		width="max-w-md"
+		onclose={() => (reinstating = null)}
+	>
+		<p class="text-sm text-muted">
+			The roles their termination removed are put back, and the termination role is taken off. If
+			the termination removed nothing, no roles change.
+		</p>
+
+		{#snippet footer()}
+			<button
+				type="button"
+				onclick={() => (reinstating = null)}
+				class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-muted transition-colors hover:bg-white/5 hover:text-white pointer-coarse:py-3"
+			>
+				Cancel
+			</button>
+
+			<form
+				method="POST"
+				action="?/reinstate"
+				use:enhance={() => {
+					const finish = control(member.userId, `${member.username} reinstated.`);
+					return async (outcome) => {
+						reinstating = null;
+						await finish(outcome);
+					};
+				}}
+			>
+				<input type="hidden" name="userId" value={member.userId} />
+				<button
+					type="submit"
+					disabled={running !== ''}
+					class="flex items-center gap-1.5 rounded-lg border border-green-400/30 bg-green-400/10 px-4 py-2 text-sm font-semibold text-green-300 transition-colors hover:bg-green-400/20 disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:py-3"
+				>
+					<RotateCcw class="h-4 w-4" />
+					Reinstate
 				</button>
 			</form>
 		{/snippet}

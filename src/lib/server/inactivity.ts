@@ -30,6 +30,8 @@ export interface InactivityMember {
 	terminatedManually: boolean;
 	canTerminate: boolean;
 	protectedReason: string;
+	canReinstate: boolean;
+	reinstateReason: string;
 }
 
 const ttl = 30_000;
@@ -84,7 +86,9 @@ function readMember(raw: Record<string, unknown>): InactivityMember {
 		terminatedByUsername: string(raw.terminated_by_username),
 		terminatedManually: raw.terminated_manually === true,
 		canTerminate: raw.can_terminate === true,
-		protectedReason: string(raw.protected_reason)
+		protectedReason: string(raw.protected_reason),
+		canReinstate: raw.can_reinstate === true,
+		reinstateReason: string(raw.reinstate_reason)
 	};
 }
 
@@ -143,6 +147,21 @@ export async function terminateMember(
 	});
 	if (reply?.status !== 200)
 		return reason(reply, 'Could not terminate that member, try again shortly.');
+
+	clearInactivity(guildId);
+	return null;
+}
+
+export async function reinstateMember(
+	token: string,
+	guildId: string,
+	userId: string
+): Promise<string | null> {
+	const reply = await call(token, `/${guildId}/ReinstateInactivityMember/${userId}`, {
+		method: 'POST'
+	});
+	if (reply?.status !== 200)
+		return reason(reply, 'Could not reinstate that member, try again shortly.');
 
 	clearInactivity(guildId);
 	return null;
