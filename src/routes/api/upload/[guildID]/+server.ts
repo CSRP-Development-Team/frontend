@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
-import { authorizeGuild } from '$lib/server/dashboard';
+import { authorizePanel } from '$lib/server/panel';
 import { throttle, throttleMessage } from '$lib/server/ratelimit';
 import type { RequestHandler } from './$types';
 
@@ -19,7 +19,7 @@ function fileUrl(entry: unknown): string {
 }
 
 export const POST: RequestHandler = async (event) => {
-	const { token, guild } = await authorizeGuild(event);
+	const { token, guild } = await authorizePanel(event);
 
 	const wait = throttle(`upload:${token}:${guild.id}`);
 	if (wait) return json({ message: throttleMessage(wait) }, { status: 429 });
