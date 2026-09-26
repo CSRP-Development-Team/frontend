@@ -295,6 +295,13 @@
 		</Row>
 
 		<Row
+			label="Terminate automatically"
+			description="Off keeps anybody who reaches termination at strike and flags them on the ledger, so management decides who is terminated."
+		>
+			<Switch bind:checked={form.value.inactivity.auto_terminate} />
+		</Row>
+
+		<Row
 			label="Skip members on leave"
 			description="Approved leave or reduced activity that is still running means no point is raised for that wave."
 		>
@@ -303,10 +310,23 @@
 
 		<Row
 			label="Remove staff roles on termination"
-			description="Takes their staff and on-duty roles off. Voiding a point does not put them back."
+			description="Takes the staff roles below off, whether the termination is automatic or from the ledger. Voiding a point does not put them back."
 		>
 			<Switch bind:checked={form.value.inactivity.strip_roles} />
 		</Row>
+
+		{#if form.value.inactivity.strip_roles}
+			<Row
+				label="Staff roles"
+				description="Removed on termination. Left empty, the staff and shift roles set on those pages are removed instead."
+				wide
+			>
+				<Roles
+					bind:selected={form.value.inactivity.staff_roles}
+					placeholder="Staff and shift roles"
+				/>
+			</Row>
+		{/if}
 
 		<Row label="Notice channel" description="Where points and voids are posted." wide>
 			<ChannelSelect bind:value={form.value.inactivity.channel} placeholder="No channel" />

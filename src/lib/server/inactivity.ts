@@ -23,6 +23,11 @@ export interface InactivityMember {
 	tier: string;
 	history: ActivityPoint[];
 	avatarUrl: string;
+	eligible: boolean;
+	terminated: boolean;
+	terminatedAt: number;
+	terminatedByUsername: string;
+	terminatedManually: boolean;
 }
 
 const ttl = 30_000;
@@ -70,7 +75,12 @@ function readMember(raw: Record<string, unknown>): InactivityMember {
 		points: number(raw.points),
 		tier: string(raw.tier),
 		history: list(raw.history).map(readPoint),
-		avatarUrl: ''
+		avatarUrl: '',
+		eligible: raw.eligible === true,
+		terminated: raw.terminated === true,
+		terminatedAt: number(raw.terminated_at),
+		terminatedByUsername: string(raw.terminated_by_username),
+		terminatedManually: raw.terminated_manually === true
 	};
 }
 
@@ -110,6 +120,21 @@ export async function getInactivity(
 		ledger.set(guildId, value);
 		return value;
 	});
+}
+
+export async function terminateMember(
+	token: string,
+	guildId: string,
+	userId: string
+): Promise<string | null> {
+	const reply = await call(token, `/${guildId}/TerminateInactivityMember/${userId}`, {
+		method: 'POST'
+	});
+	if (reply?.status !== 200)
+		return reason(reply, 'Could not terminate that member, try again shortly.');
+
+	ledger.delete(guildId);
+	return null;
 }
 
 export async function voidPoint(

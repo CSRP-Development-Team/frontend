@@ -6,6 +6,7 @@
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
+	import Modal from '$lib/components/Modal.svelte';
 	import Card from '$lib/components/settings/Card.svelte';
 	import { defaultAvatar, duration, exactTime } from '$lib/staff';
 	import { toast } from '$lib/toast.svelte';
@@ -19,6 +20,7 @@
 
 	let open = $state('');
 	let running = $state('');
+	let confirming = $state<InactivityMember | null>(null);
 
 	const steps = $derived([
 		{ key: 'warning', label: 'Inactivity Warning', points: data.thresholds.warning },
@@ -27,6 +29,7 @@
 	]);
 
 	function standing(member: InactivityMember): string {
+		if (member.terminated) return 'Terminated';
 		if (member.tier === 'termination') return 'Termination';
 		if (member.tier === 'strike') return 'Inactivity Strike';
 		if (member.tier === 'warning') return 'Inactivity Warning';
@@ -112,16 +115,47 @@
 							<div class="min-w-40 flex-1">
 								<p class="font-medium">{member.username}</p>
 								<p class="mt-0.5 text-sm text-muted">
-									{member.points}
-									{member.points === 1 ? 'point' : 'points'}
+									{#if member.terminated}
+										Terminated {member.terminatedManually
+											? `by ${member.terminatedByUsername || 'management'}`
+											: 'automatically'}
+										{#if member.terminatedAt}&middot; {exactTime(member.terminatedAt)}{/if}
+									{:else}
+										{member.points}
+										{member.points === 1 ? 'point' : 'points'}
+									{/if}
 								</p>
 							</div>
 
-							<span class="rounded-full px-3 py-1 text-xs font-semibold ring-1 {tone(member.tier)}">
+							{#if member.eligible}
+								<span
+									class="rounded-full px-3 py-1 text-xs font-semibold ring-1 {tone('termination')}"
+								>
+									ELIGIBLE FOR TERMINATION
+								</span>
+							{/if}
+
+							<span
+								class="rounded-full px-3 py-1 text-xs font-semibold ring-1 {tone(
+									member.terminated ? 'termination' : member.tier
+								)}"
+							>
 								{member.points} POINT{member.points === 1 ? '' : 'S'} &middot; {standing(
 									member
 								).toUpperCase()}
 							</span>
+
+							{#if !member.terminated}
+								<button
+									type="button"
+									disabled={running !== ''}
+									onclick={() => (confirming = member)}
+									class="flex items-center gap-1.5 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm font-semibold text-red-300 transition-colors hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:py-3"
+								>
+									<Gavel class="h-4 w-4" />
+									Terminate
+								</button>
+							{/if}
 
 							<button
 								type="button"
@@ -236,3 +270,54 @@
 		{/if}
 	</Card>
 </div>
+
+{#if confirming}
+	{@const member = confirming}
+	<Modal
+		title="Terminate {member.username}?"
+		description="They are given the termination role and it is announced. This does not add or remove points."
+		width="max-w-md"
+		onclose={() => (confirming = null)}
+	>
+		<p class="text-sm text-muted">
+			{#if data.stripRoles}
+				Their staff roles will be removed. Voiding a point later does not put them back.
+			{:else}
+				Their staff roles are left alone, because removing them is turned off in the Shift Waves
+				settings.
+			{/if}
+		</p>
+
+		{#snippet footer()}
+			<button
+				type="button"
+				onclick={() => (confirming = null)}
+				class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-muted transition-colors hover:bg-white/5 hover:text-white pointer-coarse:py-3"
+			>
+				Cancel
+			</button>
+
+			<form
+				method="POST"
+				action="?/terminate"
+				use:enhance={() => {
+					const finish = control(member.userId, `${member.username} terminated.`);
+					return async (outcome) => {
+						confirming = null;
+						await finish(outcome);
+					};
+				}}
+			>
+				<input type="hidden" name="userId" value={member.userId} />
+				<button
+					type="submit"
+					disabled={running !== ''}
+					class="flex items-center gap-1.5 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-2 text-sm font-semibold text-red-300 transition-colors hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:py-3"
+				>
+					<Gavel class="h-4 w-4" />
+					Terminate
+				</button>
+			</form>
+		{/snippet}
+	</Modal>
+{/if}

@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { authorizeAction, authorizeGuild } from '$lib/server/dashboard';
-import { getInactivity, voidPoint } from '$lib/server/inactivity';
+import { getInactivity, terminateMember, voidPoint } from '$lib/server/inactivity';
 import { getSettings, group, num } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -15,6 +15,7 @@ export const load: PageServerLoad = async (event) => {
 
 	return {
 		members,
+		stripRoles: stored.strip_roles === true,
 		thresholds: {
 			warning: Math.max(1, num(stored.warning_points, 1)),
 			strike: Math.max(1, num(stored.strike_points, 2)),
@@ -35,5 +36,19 @@ export const actions: Actions = {
 		if (message) return fail(502, { message });
 
 		return { voided: true };
+	},
+
+	terminate: async (event) => {
+		const { token, guild, limited } = await authorizeAction(event);
+		if (limited) return limited;
+
+		const userId = String((await event.request.formData()).get('userId') ?? '');
+		if (!/^\d+$/.test(userId))
+			return fail(400, { message: 'That member could not be read, try again.' });
+
+		const message = await terminateMember(token, guild.id, userId);
+		if (message) return fail(502, { message });
+
+		return { terminated: true };
 	}
 };
