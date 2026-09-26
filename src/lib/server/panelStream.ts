@@ -60,8 +60,7 @@ const logInterval = 60_000;
 const restInterval = 60_000;
 // Countdowns run in the browser, but a missed frame must not outlive a deadline.
 const todoInterval = 20_000;
-// Matches the backend scanner's tick, so the map moves as often as it can.
-const positionInterval = 15_000;
+const positionInterval = 5_000;
 const retryFloor = 5_000;
 const retryCeiling = 60_000;
 
