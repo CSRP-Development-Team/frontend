@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatTime, formatWeekday } from '$lib/datetime';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Copy from '@lucide/svelte/icons/copy';
 	import List from '@lucide/svelte/icons/list';
@@ -322,11 +323,7 @@
 		}
 
 		if (info === 'time') {
-			const clock = new Date(at).toLocaleString(undefined, {
-				weekday: 'long',
-				hour: 'numeric',
-				minute: '2-digit'
-			});
+			const clock = `${formatWeekday(at)} ${formatTime(at)}`;
 			return `It's ${clock}.`;
 		}
 
@@ -451,7 +448,7 @@
 
 	function note(final: boolean, alternatives: Alternative[], matched: boolean, command: string) {
 		const entry: Heard = {
-			at: new Date().toLocaleTimeString(),
+			at: formatTime(Date.now(), { seconds: true }),
 			final,
 			matched,
 			gap: Math.min(...alternatives.map((option) => wakeGap(option.transcript))),

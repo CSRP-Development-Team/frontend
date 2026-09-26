@@ -10,6 +10,16 @@
 	import { invalidateAll } from '$app/navigation';
 	import ActivityGraph from '$lib/components/ActivityGraph.svelte';
 	import Switch from '$lib/components/Switch.svelte';
+	import Select from '$lib/components/settings/Select.svelte';
+	import {
+		clocks,
+		dateOrders,
+		formatDateTime,
+		writeTimeFormat,
+		type Clock,
+		type DateOrder,
+		type TimeFormat
+	} from '$lib/datetime';
 	import { navbar, setNavbar } from '$lib/navbar.svelte';
 	import { setTheme, theme, themes } from '$lib/theme.svelte';
 	import { modLabel, shortcuts } from '$lib/shortcuts';
@@ -22,6 +32,14 @@
 	let { data }: { data: PageData } = $props();
 
 	let preferences = $state(untrack(() => ({ ...data.preferences }) as Preferences));
+
+	const sample = Date.UTC(2026, 11, 31, 21, 45);
+	const timeExample = $derived(formatDateTime(sample, {}, data.timeFormat));
+
+	function saveTimeFormat(change: Partial<TimeFormat>) {
+		writeTimeFormat({ ...data.timeFormat, ...change });
+		invalidateAll();
+	}
 	let refreshing = $state(false);
 	let saving = $state(false);
 	let unlinking = $state(false);
@@ -177,7 +195,9 @@
 
 <section class="mx-auto max-w-350 px-6 py-16">
 	<h1 class="text-4xl font-bold tracking-[-0.03em]">Settings</h1>
-	<p class="mt-3 text-muted">Your accounts, your activity, and how CSRP Moderation works for you.</p>
+	<p class="mt-3 text-muted">
+		Your accounts, your activity, and how CSRP Moderation works for you.
+	</p>
 
 	<div
 		class="mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[24rem_minmax(0,1fr)]"
@@ -367,7 +387,9 @@
 					<div class="flex flex-wrap items-center gap-4 border-b border-line px-6 py-5">
 						<div class="flex-1">
 							<h2 class="font-semibold">Automation</h2>
-							<p class="mt-1 text-sm text-muted">How CSRP Moderation works with you outside the dashboard.</p>
+							<p class="mt-1 text-sm text-muted">
+								How CSRP Moderation works with you outside the dashboard.
+							</p>
 						</div>
 
 						<button
@@ -603,6 +625,44 @@
 					</span>
 					<Switch bind:checked={navbar.floating} label="Floating navbar" onchange={setNavbar} />
 				</label>
+
+				<div class="flex flex-wrap items-center gap-4 border-t border-line px-6 py-4">
+					<span class="min-w-48 flex-1">
+						<span class="block font-medium">Date format</span>
+						<span class="mt-1 block text-sm text-muted">
+							Dates and times look like {timeExample}.
+						</span>
+					</span>
+					<div class="w-44">
+						<Select
+							options={dateOrders}
+							value={data.timeFormat.date}
+							label="Date format"
+							onchange={(value) => saveTimeFormat({ date: value as DateOrder })}
+						/>
+					</div>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-4 border-t border-line px-6 py-4">
+					<span class="min-w-48 flex-1">
+						<span class="block font-medium">Time format</span>
+						<span class="mt-1 block text-sm text-muted">
+							{#if data.timeFormat.zone}
+								Shown in your device's time zone, {data.timeFormat.zone}.
+							{:else}
+								Shown in your device's time zone.
+							{/if}
+						</span>
+					</span>
+					<div class="w-44">
+						<Select
+							options={clocks}
+							value={data.timeFormat.clock}
+							label="Time format"
+							onchange={(value) => saveTimeFormat({ clock: value as Clock })}
+						/>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>

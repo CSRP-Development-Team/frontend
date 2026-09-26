@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatTime } from '$lib/datetime';
 	import Ban from '@lucide/svelte/icons/ban';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -30,11 +31,7 @@
 	}
 
 	function clockTime(epoch: number): string {
-		return new Date(epoch * 1000).toLocaleTimeString(undefined, {
-			hour: '2-digit',
-			minute: '2-digit',
-			second: '2-digit'
-		});
+		return formatTime(epoch * 1000, { seconds: true });
 	}
 
 	const kindLabels: Record<string, string> = {

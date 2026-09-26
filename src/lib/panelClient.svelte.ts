@@ -1,4 +1,4 @@
-import { SvelteDate } from 'svelte/reactivity';
+import { formatDateTime } from './datetime';
 import { health } from './health.svelte';
 import { pushAlert } from './panel';
 import { toast } from './toast.svelte';
@@ -403,21 +403,13 @@ export function ago(epoch: number, now: number): string {
 export function stamp(epoch: number): string {
 	if (!epoch) return 'Unknown date';
 
-	return new SvelteDate(epoch * 1000).toLocaleString(undefined, {
-		day: 'numeric',
-		month: 'short',
-		hour: 'numeric',
-		minute: '2-digit'
-	});
+	return formatDateTime(epoch * 1000, { month: 'short', year: false });
 }
 
 export function precise(epoch: number): string {
 	if (!epoch) return 'Unknown date';
 
-	return new SvelteDate(epoch * 1000).toLocaleString(undefined, {
-		dateStyle: 'full',
-		timeStyle: 'medium'
-	});
+	return formatDateTime(epoch * 1000, { month: 'long', weekday: 'long', seconds: true });
 }
 
 export const teamColors: Record<string, string> = {

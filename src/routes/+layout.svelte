@@ -1,6 +1,12 @@
 <script lang="ts">
 	import type { ResolvedPathname } from '$app/types';
-	import { afterNavigate, invalidate, onNavigate, replaceState } from '$app/navigation';
+	import {
+		afterNavigate,
+		invalidate,
+		invalidateAll,
+		onNavigate,
+		replaceState
+	} from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import './layout.css';
@@ -11,6 +17,7 @@
 	import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import Toaster from '$lib/components/Toaster.svelte';
 	import { toast } from '$lib/toast.svelte';
+	import { browserZone, writeTimeFormat } from '$lib/datetime';
 
 	let { children } = $props();
 
@@ -53,6 +60,14 @@
 
 		const stripped = `${url.pathname}${url.search}` as ResolvedPathname;
 		queueMicrotask(() => replaceState(stripped, page.state));
+	});
+
+	onMount(() => {
+		const zone = browserZone();
+		if (!zone || zone === page.data.timeFormat?.zone) return;
+
+		writeTimeFormat({ ...page.data.timeFormat, zone });
+		invalidateAll();
 	});
 
 	onMount(() => {

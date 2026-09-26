@@ -1,12 +1,6 @@
+import { formatDateTime } from '$lib/datetime';
+
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-const absolute = new Intl.DateTimeFormat('en-GB', {
-	day: '2-digit',
-	month: '2-digit',
-	year: 'numeric',
-	hour: '2-digit',
-	minute: '2-digit',
-	hour12: true
-});
 
 const steps: [Intl.RelativeTimeFormatUnit, number][] = [
 	['year', 31_536_000],
@@ -31,10 +25,7 @@ export function relativeTime(seconds: number): string {
 export function exactTime(seconds: number): string {
 	if (!seconds) return '';
 
-	return absolute
-		.format(seconds * 1000)
-		.replace(',', '')
-		.toUpperCase();
+	return formatDateTime(seconds * 1000);
 }
 
 export function duration(seconds: number): string {

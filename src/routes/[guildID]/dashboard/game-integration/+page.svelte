@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime, formatTime } from '$lib/datetime';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Cloud from '@lucide/svelte/icons/cloud';
@@ -234,11 +235,9 @@
 		const date = new Date(value);
 		if (Number.isNaN(date.getTime())) return value || 'Unknown';
 
-		return date.toLocaleString(undefined, {
-			...(withDate ? { weekday: 'short', month: 'short', day: 'numeric' } : {}),
-			hour: 'numeric',
-			minute: '2-digit'
-		});
+		return withDate
+			? formatDateTime(date, { weekday: 'short', month: 'short', year: false })
+			: formatTime(date);
 	}
 
 	let vehicle = $state('');

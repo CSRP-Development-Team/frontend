@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { currentTimeFormat, formatDate } from '$lib/datetime';
 	import { fade, fly } from 'svelte/transition';
 	import type { DailyActivity } from '$lib/stats';
 
@@ -101,13 +102,11 @@
 	}
 
 	function stamp(id: string): string {
-		return new Date(`${id}T00:00:00Z`).toLocaleDateString('en', {
-			weekday: 'short',
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric',
-			timeZone: 'UTC'
-		});
+		return formatDate(
+			new Date(`${id}T00:00:00Z`),
+			{ month: 'short', weekday: 'short' },
+			{ ...currentTimeFormat(), zone: 'UTC' }
+		);
 	}
 </script>
 

@@ -1,3 +1,4 @@
+import { parseTimeFormat, timeFormatCookie } from '$lib/datetime';
 import { avatarUrl } from '$lib/server/discord';
 import { getGuilds } from '$lib/server/guilds';
 import { getNotifications } from '$lib/server/notifications';
@@ -7,7 +8,7 @@ import type { LayoutServerLoad } from './$types';
 export type { Group, Shard, State, Status } from '$lib/server/status';
 export type { Notification, NotificationType } from '$lib/server/notifications';
 
-export const load: LayoutServerLoad = async ({ depends, fetch, locals, route }) => {
+export const load: LayoutServerLoad = async ({ cookies, depends, fetch, locals, route }) => {
 	depends('app:status');
 	depends('app:notifications');
 
@@ -26,15 +27,17 @@ export const load: LayoutServerLoad = async ({ depends, fetch, locals, route }) 
 	const notifications = token ? getNotifications(token) : null;
 	const status = getStatus(fetch);
 	const signedIn = !!token;
+	const timeFormat = parseTimeFormat(cookies.get(timeFormatCookie));
 
 	if (!route.id) {
 		return {
 			signedIn,
+			timeFormat,
 			user: await user,
 			notifications: await notifications,
 			status: await status
 		};
 	}
 
-	return { signedIn, user, notifications, status };
+	return { signedIn, timeFormat, user, notifications, status };
 };

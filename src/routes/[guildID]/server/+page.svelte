@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '$lib/datetime';
 	import Activity from '@lucide/svelte/icons/activity';
 	import Car from '@lucide/svelte/icons/car';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
@@ -246,11 +247,7 @@
 
 	function stamp(epoch: number): string {
 		if (!epoch) return 'Unknown date';
-		return new Date(epoch * 1000).toLocaleDateString(undefined, {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric'
-		});
+		return formatDate(epoch * 1000, { month: 'short' });
 	}
 
 	const moderationTones: Record<string, string> = {

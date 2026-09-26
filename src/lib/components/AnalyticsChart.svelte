@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate, formatTime } from '$lib/datetime';
 	import type { AnalyticsPoint } from '$lib/server/analytics';
 
 	let { points }: { points: AnalyticsPoint[] } = $props();
@@ -42,9 +43,7 @@
 	function stamp(seconds: number): string {
 		const when = new Date(seconds * 1000);
 
-		return span > 86_400
-			? when.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
-			: when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+		return span > 86_400 ? formatDate(when, { month: 'short', year: false }) : formatTime(when);
 	}
 </script>
 

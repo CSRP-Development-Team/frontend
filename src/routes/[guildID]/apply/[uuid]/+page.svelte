@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '$lib/datetime';
 	import Check from '@lucide/svelte/icons/check';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import Loader from '@lucide/svelte/icons/loader-circle';
@@ -73,13 +74,7 @@
 	});
 
 	const submitted = $derived(
-		data.review
-			? new Date(data.review.submittedAt).toLocaleDateString('en-GB', {
-					day: 'numeric',
-					month: 'short',
-					year: 'numeric'
-				})
-			: ''
+		data.review ? formatDate(new Date(data.review.submittedAt), { month: 'short' }) : ''
 	);
 
 	const marks = $derived(data.review?.score?.marks ?? {});

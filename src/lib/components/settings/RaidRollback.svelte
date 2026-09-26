@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDateTime } from '$lib/datetime';
 	import Check from '@lucide/svelte/icons/check';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -147,7 +148,7 @@
 	});
 
 	function moment(timestamp: number): string {
-		return new Date(timestamp * 1000).toLocaleString();
+		return formatDateTime(timestamp * 1000, { seconds: true });
 	}
 </script>
 

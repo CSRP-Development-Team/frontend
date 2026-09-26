@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+	import { currentTimeFormat, formatDate } from '$lib/datetime';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -31,11 +32,6 @@
 		clearable?: boolean;
 	} = $props();
 
-	const long = new Intl.DateTimeFormat('en-GB', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric'
-	});
 	const heading = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
 	const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 	const panelWidth = 268;
@@ -160,7 +156,9 @@
 		<CalendarDays class="h-4 w-4 shrink-0 text-muted" />
 
 		<span class="min-w-0 flex-1 truncate {selected ? '' : 'text-muted'}">
-			{selected ? long.format(selected) : placeholder}
+			{selected
+				? formatDate(selected, { month: 'short' }, { ...currentTimeFormat(), zone: '' })
+				: placeholder}
 		</span>
 	</button>
 

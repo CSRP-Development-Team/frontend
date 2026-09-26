@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '$lib/datetime';
 	import Gavel from '@lucide/svelte/icons/gavel';
 	import Search from '@lucide/svelte/icons/search';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
@@ -84,11 +85,7 @@
 
 	function stamp(epoch: number): string {
 		if (!epoch) return 'Unknown date';
-		return new Date(epoch * 1000).toLocaleDateString(undefined, {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric'
-		});
+		return formatDate(epoch * 1000, { month: 'short' });
 	}
 </script>
 
@@ -156,7 +153,9 @@
 			</p>
 		{:else if !record.linked}
 			<div class="px-6 py-10 text-center">
-				<p class="text-sm text-muted">Link your Roblox account to CSRP Moderation to see your logs here.</p>
+				<p class="text-sm text-muted">
+					Link your Roblox account to CSRP Moderation to see your logs here.
+				</p>
 				<p class="mt-2 text-xs text-muted">
 					Run <span class="rounded bg-white/8 px-1.5 py-0.5 font-mono text-white">/link</span> with the
 					CSRP Moderation bot in a server or in its DMs, then reload this page.
