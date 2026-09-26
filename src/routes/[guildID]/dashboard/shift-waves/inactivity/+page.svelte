@@ -7,6 +7,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import Modal from '$lib/components/Modal.svelte';
+	import Tooltip from '$lib/components/Tooltip.svelte';
 	import Card from '$lib/components/settings/Card.svelte';
 	import { defaultAvatar, duration, exactTime } from '$lib/staff';
 	import { toast } from '$lib/toast.svelte';
@@ -149,15 +150,18 @@
 							</span>
 
 							{#if !member.terminated}
-								<button
-									type="button"
-									disabled={running !== ''}
-									onclick={() => (confirming = member)}
-									class="flex items-center gap-1.5 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm font-semibold text-red-300 transition-colors hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:py-3"
-								>
-									<Gavel class="h-4 w-4" />
-									Terminate
-								</button>
+								<Tooltip text={member.protectedReason}>
+									<button
+										type="button"
+										disabled={running !== '' || !member.canTerminate}
+										aria-disabled={!member.canTerminate}
+										onclick={() => (confirming = member)}
+										class="flex items-center gap-1.5 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm font-semibold text-red-300 transition-colors hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:py-3"
+									>
+										<Gavel class="h-4 w-4" />
+										Terminate
+									</button>
+								</Tooltip>
 							{/if}
 
 							<button

@@ -28,6 +28,8 @@ export interface InactivityMember {
 	terminatedAt: number;
 	terminatedByUsername: string;
 	terminatedManually: boolean;
+	canTerminate: boolean;
+	protectedReason: string;
 }
 
 const ttl = 30_000;
@@ -80,12 +82,20 @@ function readMember(raw: Record<string, unknown>): InactivityMember {
 		terminated: raw.terminated === true,
 		terminatedAt: number(raw.terminated_at),
 		terminatedByUsername: string(raw.terminated_by_username),
-		terminatedManually: raw.terminated_manually === true
+		terminatedManually: raw.terminated_manually === true,
+		canTerminate: raw.can_terminate === true,
+		protectedReason: string(raw.protected_reason)
 	};
 }
 
+const versions = new Map<string, number>();
+
+function ledgerKey(guildId: string, token: string): string {
+	return `${guildId}:${versions.get(guildId) ?? 0}:${token}`;
+}
+
 export function clearInactivity(guildId: string) {
-	ledger.delete(guildId);
+	versions.set(guildId, (versions.get(guildId) ?? 0) + 1);
 }
 
 export async function getInactivity(
@@ -93,16 +103,16 @@ export async function getInactivity(
 	guildId: string
 ): Promise<InactivityMember[] | null> {
 	const members =
-		ledger.get(guildId) ??
-		(await ledger.dedupe(`inactivity:${guildId}`, async () => {
+		ledger.get(ledgerKey(guildId, token)) ??
+		(await ledger.dedupe(`inactivity:${ledgerKey(guildId, token)}`, async () => {
 			const reply = await call(token, `/${guildId}/GetInactivityPoints`);
-			if (reply?.status !== 200) return ledger.stale(guildId) ?? null;
+			if (reply?.status !== 200) return ledger.stale(ledgerKey(guildId, token)) ?? null;
 
 			const value = list(reply.body.members)
 				.map(readMember)
 				.filter((member) => member.userId);
 
-			ledger.set(guildId, value);
+			ledger.set(ledgerKey(guildId, token), value);
 			return value;
 		}));
 
@@ -134,7 +144,7 @@ export async function terminateMember(
 	if (reply?.status !== 200)
 		return reason(reply, 'Could not terminate that member, try again shortly.');
 
-	ledger.delete(guildId);
+	clearInactivity(guildId);
 	return null;
 }
 
@@ -148,6 +158,6 @@ export async function voidPoint(
 	});
 	if (reply?.status !== 200) return reason(reply, 'Could not void that point, try again shortly.');
 
-	ledger.delete(guildId);
+	clearInactivity(guildId);
 	return null;
 }
