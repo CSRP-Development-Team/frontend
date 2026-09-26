@@ -91,7 +91,7 @@ function readRanking(raw: Record<string, unknown>): WaveRanking {
 		moderations: number(raw.moderations),
 		quota: number(raw.quota),
 		metQuota: raw.met_quota === true,
-		avatarUrl: ''
+		avatarUrl: string(raw.avatar_url)
 	};
 }
 
@@ -130,10 +130,8 @@ export async function getWave(
 	if (reply?.status !== 200) return null;
 
 	const rankings = list(reply.body.rankings).map(readRanking);
-	const profiles = await getDiscordProfiles(
-		token,
-		rankings.map((entry) => entry.userId).filter(Boolean)
-	);
+	const unresolved = rankings.filter((entry) => !entry.avatarUrl).map((entry) => entry.userId);
+	const profiles = unresolved.length ? await getDiscordProfiles(token, unresolved) : new Map();
 
 	for (const entry of rankings) {
 		const profile = profiles.get(entry.userId);

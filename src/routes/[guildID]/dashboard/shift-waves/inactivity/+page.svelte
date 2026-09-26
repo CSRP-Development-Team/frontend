@@ -98,7 +98,10 @@
 		{/each}
 	</div>
 
-	<Card title="Members" description="Everyone holding points, most first.">
+	<Card
+		title="Members"
+		description="Every staff member, most points first. Anybody with no points is clear."
+	>
 		{#if data.members.length}
 			<ul class="divide-y divide-line border-t border-line">
 				{#each data.members as member (member.userId)}

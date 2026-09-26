@@ -71,11 +71,11 @@ function readPoint(raw: Record<string, unknown>): ActivityPoint {
 function readMember(raw: Record<string, unknown>): InactivityMember {
 	return {
 		userId: string(raw.user_id),
-		username: string(raw.username) || 'Unknown member',
+		username: string(raw.handle) || string(raw.username) || 'Unknown member',
 		points: number(raw.points),
 		tier: string(raw.tier),
 		history: list(raw.history).map(readPoint),
-		avatarUrl: '',
+		avatarUrl: string(raw.avatar_url),
 		eligible: raw.eligible === true,
 		terminated: raw.terminated === true,
 		terminatedAt: number(raw.terminated_at),
@@ -92,34 +92,34 @@ export async function getInactivity(
 	token: string,
 	guildId: string
 ): Promise<InactivityMember[] | null> {
-	const cached = ledger.get(guildId);
-	if (cached) return cached;
+	const members =
+		ledger.get(guildId) ??
+		(await ledger.dedupe(`inactivity:${guildId}`, async () => {
+			const reply = await call(token, `/${guildId}/GetInactivityPoints`);
+			if (reply?.status !== 200) return ledger.stale(guildId) ?? null;
 
-	return ledger.dedupe(`inactivity:${guildId}`, async () => {
-		const reply = await call(token, `/${guildId}/GetInactivityPoints`);
-		if (reply?.status !== 200) return ledger.stale(guildId) ?? null;
+			const value = list(reply.body.members)
+				.map(readMember)
+				.filter((member) => member.userId);
 
-		const value = list(reply.body.members)
-			.map(readMember)
-			.filter((member) => member.userId);
+			ledger.set(guildId, value);
+			return value;
+		}));
 
-		const profiles = await getDiscordProfiles(
-			token,
-			value.map((member) => member.userId)
-		);
+	if (!members) return null;
 
-		for (const member of value) {
-			const profile = profiles.get(member.userId);
-			if (!profile) continue;
+	const unresolved = members.filter((member) => !member.avatarUrl).map((member) => member.userId);
+	const profiles = unresolved.length ? await getDiscordProfiles(token, unresolved) : new Map();
 
-			member.avatarUrl = profile.avatarUrl;
-			if (profile.handle) member.username = profile.handle;
-			else if (member.username === 'Unknown member' && profile.username)
-				member.username = profile.username;
-		}
+	return members.map((member) => {
+		const profile = profiles.get(member.userId);
+		if (!profile) return member;
 
-		ledger.set(guildId, value);
-		return value;
+		return {
+			...member,
+			avatarUrl: profile.avatarUrl,
+			username: profile.handle || member.username
+		};
 	});
 }
 
