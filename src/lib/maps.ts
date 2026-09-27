@@ -1,4 +1,4 @@
-export const worldSize = 3121;
+export const worldSize = 5000;
 
 export interface MapImage {
 	id: string;
@@ -17,10 +17,10 @@ export const mapImages: MapImage[] = [
 		label: 'September 2026 (unofficial)',
 		size: 1024,
 		available: true,
-		scaleX: 1024 / worldSize,
-		offsetX: 0,
-		scaleZ: 1024 / worldSize,
-		offsetZ: 0
+		scaleX: 0.202,
+		offsetX: -21.54,
+		scaleZ: 0.202,
+		offsetZ: 26.34
 	},
 	{
 		id: 'fall_postals',

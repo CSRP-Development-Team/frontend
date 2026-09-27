@@ -1,3 +1,5 @@
+import { worldSize } from '$lib/maps';
+
 export interface AopPoint {
 	x: number;
 	z: number;
@@ -24,7 +26,7 @@ export interface AopSettings {
 	warning_message: string;
 }
 
-export const mapSize = 3121;
+export const mapSize = worldSize;
 export const maxRegions = 12;
 export const maxPoints = 10;
 export const minPoints = 3;
