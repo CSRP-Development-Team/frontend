@@ -1,6 +1,14 @@
 const base = 'https://api.erlc.gg/maps';
 
-export const mapVariants = ['fall_postals', 'fall_blank', 'snow_postals', 'snow_blank'];
+const sources: Record<string, string> = {
+	sept2026: 'https://csrpmoderation.s3.us-east-1.amazonaws.com/InGame-Map-Sept2026.png',
+	fall_postals: `${base}/fall_postals.png`,
+	fall_blank: `${base}/fall_blank.png`,
+	snow_postals: `${base}/snow_postals.png`,
+	snow_blank: `${base}/snow_blank.png`
+};
+
+export const mapVariants = Object.keys(sources);
 
 export const mapTtl = 60 * 60 * 24 * 7;
 
@@ -18,7 +26,7 @@ export async function getMapImage(variant: string): Promise<ArrayBuffer | null> 
 
 	const load = (async () => {
 		try {
-			const response = await fetch(`${base}/${variant}.png`, {
+			const response = await fetch(sources[variant], {
 				signal: AbortSignal.timeout(timeout)
 			});
 			if (!response.ok) return null;

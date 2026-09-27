@@ -2,8 +2,9 @@
 	import Crosshair from '@lucide/svelte/icons/crosshair';
 	import Maximize2 from '@lucide/svelte/icons/maximize-2';
 	import Minimize2 from '@lucide/svelte/icons/minimize-2';
+	import Ruler from '@lucide/svelte/icons/ruler';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { flagColour, mapPercent, onMap, teamColours } from '$lib/maps';
+	import { defaultMap, flagColour, imagePoint, mapById, mapImages, teamColours } from '$lib/maps';
 	import type { Panel } from '$lib/panelClient.svelte';
 	import type { MapPlayer } from '$lib/server/panel';
 
@@ -17,7 +18,11 @@
 
 	const positions = $derived(panel.snapshot.positions);
 
-	let variant = $state('fall_postals');
+	let variant = $state(defaultMap.id);
+	let calibrating = $state(false);
+	let picked = $state<{ x: number; y: number } | null>(null);
+
+	const map = $derived(mapById(variant));
 	let zoom = $state(1);
 	let offset = $state({ x: 0, y: 0 });
 	let full = $state(false);
@@ -37,11 +42,13 @@
 
 	const zoomLimits = { min: 1, max: 6 };
 
-	const percent = mapPercent;
+	const points = $derived(
+		new Map(positions.players.map((player) => [player.id, imagePoint(map, player.x, player.z)]))
+	);
 
 	// Drawn separately from the placed count, so a coordinate system that does
 	// not match what was measured is obvious rather than silently off screen.
-	const placed = $derived(positions.players.filter((player) => onMap(player.x, player.z)));
+	const placed = $derived(positions.players.filter((player) => points.get(player.id)?.inside));
 	const offMap = $derived(positions.players.length - placed.length);
 
 	function clampOffset(next: { x: number; y: number }, scale: number) {
@@ -110,6 +117,18 @@
 		offset = { x: 0, y: 0 };
 	}
 
+	function pick(event: MouseEvent) {
+		if (!calibrating || moved) return;
+
+		const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		if (!box.width || !box.height) return;
+
+		picked = {
+			x: Math.round(((event.clientX - box.left) / box.width) * map.size),
+			y: Math.round(((event.clientY - box.top) / box.height) * map.size)
+		};
+	}
+
 	function choose(player: MapPlayer, event: MouseEvent) {
 		// A click that ended a pan is not a click on a player.
 		if (moved) return;
@@ -142,10 +161,9 @@
 			bind:value={variant}
 			class="rounded-lg border border-line bg-white/5 px-2 py-1 text-xs font-semibold"
 		>
-			<option value="fall_postals">Postals</option>
-			<option value="fall_blank">Plain</option>
-			<option value="snow_postals">Winter postals</option>
-			<option value="snow_blank">Winter plain</option>
+			{#each mapImages as entry (entry.id)}
+				<option value={entry.id} disabled={!entry.available}>{entry.label}</option>
+			{/each}
 		</select>
 
 		<span class="text-xs text-muted">
@@ -156,6 +174,28 @@
 		</span>
 
 		<div class="ml-auto flex items-center gap-1.5">
+			{#if calibrating}
+				<span class="font-mono text-xs text-muted tabular-nums">
+					{picked ? `map x ${picked.x}, y ${picked.y}` : 'Click where you are'}
+				</span>
+			{/if}
+
+			<button
+				type="button"
+				onclick={() => {
+					calibrating = !calibrating;
+					picked = null;
+				}}
+				aria-label={calibrating ? 'Stop calibrating' : 'Calibrate the map'}
+				aria-pressed={calibrating}
+				title="Click a spot to read its map pixel, to line the map up with ER:LC"
+				class="rounded-lg border border-line p-1.5 transition-colors {calibrating
+					? 'bg-white/15'
+					: 'bg-white/5 hover:bg-white/10'}"
+			>
+				<Ruler class="h-3.5 w-3.5" />
+			</button>
+
 			<button
 				type="button"
 				onclick={reset}
@@ -215,17 +255,22 @@
 					     than left to aspect-ratio, which does not shrink a box that has
 					     been given a definite width. -->
 					<div
-						class="relative origin-center transition-transform duration-75"
+						role="presentation"
+						onclick={pick}
+						class="relative origin-center transition-transform duration-75 {calibrating
+							? 'cursor-crosshair'
+							: ''}"
 						style="width: {side}px; height: {side}px; transform: translate({offset.x}%, {offset.y}%) scale({zoom})"
 					>
 						<img
-							src="/api/map/{variant}"
+							src="/api/map/{map.id}"
 							alt="Map of the server"
 							draggable="false"
 							class="absolute inset-0 h-full w-full select-none"
 						/>
 
 						{#each placed as player (player.id)}
+							{@const point = points.get(player.id)}
 							<button
 								type="button"
 								onclick={(event) => choose(player, event)}
@@ -234,9 +279,8 @@
 									choose(player, event);
 								}}
 								title="{player.name}{player.postal ? ` - postal ${player.postal}` : ''}"
-								style="left: {percent(player.x)}%; top: {percent(
-									player.z
-								)}%; background-color: {colour(player)}; width: {dotSize}px; height: {dotSize}px"
+								style="left: {point?.left ?? 0}%; top: {point?.top ??
+									0}%; background-color: {colour(player)}; width: {dotSize}px; height: {dotSize}px"
 								class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/60 shadow-sm shadow-black/50 {player.flagged
 									? 'animate-pulse ring-2 ring-yellow-300/80'
 									: ''}"

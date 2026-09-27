@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { defaultMap, worldRect } from '$lib/maps';
 	import Crosshair from '@lucide/svelte/icons/crosshair';
 	import Minus from '@lucide/svelte/icons/minus';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -34,6 +35,8 @@
 
 	const closed = $derived(region.points.length >= minPoints);
 	const full = $derived(region.points.length >= maxPoints);
+
+	const placement = worldRect(defaultMap);
 
 	const fitZoom = $derived(width && height ? Math.min(width, height) / mapSize : minZoom);
 	const level = $derived(zoom || fitZoom);
@@ -203,10 +206,11 @@
 			style="width: {mapSize}px; height: {mapSize}px; transform: translate(-50%, -50%) translate({offset.x}px, {offset.y}px) scale({level})"
 		>
 			<img
-				src="/maps/fall_postals.png"
+				src="/api/map/{defaultMap.id}"
 				alt=""
 				draggable="false"
-				class="pointer-events-none absolute inset-0 h-full w-full select-none"
+				class="pointer-events-none absolute max-w-none select-none"
+				style="left: {placement.left}%; top: {placement.top}%; width: {placement.width}%; height: {placement.height}%"
 			/>
 
 			<svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100">
