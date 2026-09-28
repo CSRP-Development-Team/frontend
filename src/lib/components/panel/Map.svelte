@@ -2,7 +2,6 @@
 	import Crosshair from '@lucide/svelte/icons/crosshair';
 	import Maximize2 from '@lucide/svelte/icons/maximize-2';
 	import Minimize2 from '@lucide/svelte/icons/minimize-2';
-	import Ruler from '@lucide/svelte/icons/ruler';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { defaultMap, flagColour, imagePoint, mapById, mapImages, teamColours } from '$lib/maps';
 	import type { Panel } from '$lib/panelClient.svelte';
@@ -19,8 +18,6 @@
 	const positions = $derived(panel.snapshot.positions);
 
 	let variant = $state(defaultMap.id);
-	let calibrating = $state(false);
-	let picked = $state<{ x: number; y: number } | null>(null);
 
 	const map = $derived(mapById(variant));
 	let zoom = $state(1);
@@ -117,18 +114,6 @@
 		offset = { x: 0, y: 0 };
 	}
 
-	function pick(event: MouseEvent) {
-		if (!calibrating || moved) return;
-
-		const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-		if (!box.width || !box.height) return;
-
-		picked = {
-			x: Math.round(((event.clientX - box.left) / box.width) * map.size),
-			y: Math.round(((event.clientY - box.top) / box.height) * map.size)
-		};
-	}
-
 	function choose(player: MapPlayer, event: MouseEvent) {
 		// A click that ended a pan is not a click on a player.
 		if (moved) return;
@@ -174,28 +159,6 @@
 		</span>
 
 		<div class="ml-auto flex items-center gap-1.5">
-			{#if calibrating}
-				<span class="font-mono text-xs text-muted tabular-nums">
-					{picked ? `map x ${picked.x}, y ${picked.y}` : 'Click where you are'}
-				</span>
-			{/if}
-
-			<button
-				type="button"
-				onclick={() => {
-					calibrating = !calibrating;
-					picked = null;
-				}}
-				aria-label={calibrating ? 'Stop calibrating' : 'Calibrate the map'}
-				aria-pressed={calibrating}
-				title="Click a spot to read its map pixel, to line the map up with ER:LC"
-				class="rounded-lg border border-line p-1.5 transition-colors {calibrating
-					? 'bg-white/15'
-					: 'bg-white/5 hover:bg-white/10'}"
-			>
-				<Ruler class="h-3.5 w-3.5" />
-			</button>
-
 			<button
 				type="button"
 				onclick={reset}
@@ -255,11 +218,7 @@
 					     than left to aspect-ratio, which does not shrink a box that has
 					     been given a definite width. -->
 					<div
-						role="presentation"
-						onclick={pick}
-						class="relative origin-center transition-transform duration-75 {calibrating
-							? 'cursor-crosshair'
-							: ''}"
+						class="relative origin-center transition-transform duration-75"
 						style="width: {side}px; height: {side}px; transform: translate({offset.x}%, {offset.y}%) scale({zoom})"
 					>
 						<img
