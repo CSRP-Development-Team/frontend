@@ -1,7 +1,6 @@
 const base = 'https://api.erlc.gg/maps';
 
 const sources: Record<string, string> = {
-	sept2026: 'https://csrpmoderation.s3.us-east-1.amazonaws.com/InGame-Map-Sept2026.png',
 	fall_postals: `${base}/fall_postals.png`,
 	fall_blank: `${base}/fall_blank.png`,
 	snow_postals: `${base}/snow_postals.png`,

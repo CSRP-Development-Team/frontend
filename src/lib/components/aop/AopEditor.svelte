@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { defaultMap, worldRect } from '$lib/maps';
+	import { defaultMap, mapVersion, worldRect } from '$lib/maps';
 	import Crosshair from '@lucide/svelte/icons/crosshair';
 	import Minus from '@lucide/svelte/icons/minus';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -206,7 +206,7 @@
 			style="width: {mapSize}px; height: {mapSize}px; transform: translate(-50%, -50%) translate({offset.x}px, {offset.y}px) scale({level})"
 		>
 			<img
-				src="/api/map/{defaultMap.id}"
+				src="/api/map/{defaultMap.id}?v={mapVersion}"
 				alt=""
 				draggable="false"
 				class="pointer-events-none absolute max-w-none select-none"

@@ -3,7 +3,15 @@
 	import Maximize2 from '@lucide/svelte/icons/maximize-2';
 	import Minimize2 from '@lucide/svelte/icons/minimize-2';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { defaultMap, flagColour, imagePoint, mapById, mapImages, teamColours } from '$lib/maps';
+	import {
+		defaultMap,
+		flagColour,
+		imagePoint,
+		mapById,
+		mapImages,
+		mapVersion,
+		teamColours
+	} from '$lib/maps';
 	import type { Panel } from '$lib/panelClient.svelte';
 	import type { MapPlayer } from '$lib/server/panel';
 
@@ -222,7 +230,7 @@
 						style="width: {side}px; height: {side}px; transform: translate({offset.x}%, {offset.y}%) scale({zoom})"
 					>
 						<img
-							src="/api/map/{map.id}"
+							src="/api/map/{map.id}?v={mapVersion}"
 							alt="Map of the server"
 							draggable="false"
 							class="absolute inset-0 h-full w-full select-none"

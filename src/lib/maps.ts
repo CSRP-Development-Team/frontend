@@ -1,4 +1,6 @@
-export const worldSize = 5000;
+export const worldSize = 5355;
+
+export const mapVersion = '2026-09-28';
 
 export interface MapImage {
 	id: string;
@@ -11,57 +13,13 @@ export interface MapImage {
 	offsetZ: number;
 }
 
+const official = { size: worldSize, available: true, scaleX: 1, offsetX: 0, scaleZ: 1, offsetZ: 0 };
+
 export const mapImages: MapImage[] = [
-	{
-		id: 'sept2026',
-		label: 'September 2026 (unofficial)',
-		size: 1024,
-		available: true,
-		scaleX: 0.202,
-		offsetX: -21.54,
-		scaleZ: 0.202,
-		offsetZ: 26.34
-	},
-	{
-		id: 'fall_postals',
-		label: 'Postals (outdated)',
-		size: 3121,
-		available: false,
-		scaleX: 1,
-		offsetX: 0,
-		scaleZ: 1,
-		offsetZ: 0
-	},
-	{
-		id: 'fall_blank',
-		label: 'Plain (outdated)',
-		size: 3121,
-		available: false,
-		scaleX: 1,
-		offsetX: 0,
-		scaleZ: 1,
-		offsetZ: 0
-	},
-	{
-		id: 'snow_postals',
-		label: 'Winter postals (outdated)',
-		size: 3121,
-		available: false,
-		scaleX: 1,
-		offsetX: 0,
-		scaleZ: 1,
-		offsetZ: 0
-	},
-	{
-		id: 'snow_blank',
-		label: 'Winter plain (outdated)',
-		size: 3121,
-		available: false,
-		scaleX: 1,
-		offsetX: 0,
-		scaleZ: 1,
-		offsetZ: 0
-	}
+	{ id: 'fall_postals', label: 'Postals', ...official },
+	{ id: 'fall_blank', label: 'Plain', ...official },
+	{ id: 'snow_postals', label: 'Winter postals', ...official },
+	{ id: 'snow_blank', label: 'Winter plain', ...official }
 ];
 
 export const defaultMap = mapImages.find((map) => map.available) ?? mapImages[0];
