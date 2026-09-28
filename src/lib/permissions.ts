@@ -102,5 +102,6 @@ export function panelPermissionKey(action: string, playerCommand: string): strin
 	if (action === 'player') {
 		return playerCommand ? `panel.player.${playerCommand}` : '';
 	}
+	if (action === 'bolo.complete') return 'panel.moderation.complete';
 	return enforcedPanelActions.has(action) ? `panel.${action}` : '';
 }

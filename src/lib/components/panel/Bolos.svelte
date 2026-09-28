@@ -97,7 +97,9 @@
 		if (!selected.delete(id)) selected.add(id);
 	}
 
-	async function send(body: Record<string, unknown>): Promise<{ ok: boolean; message: string }> {
+	async function send(
+		body: Record<string, unknown>
+	): Promise<{ ok: boolean; message: string; offline: boolean }> {
 		try {
 			const response = await fetch(panel.base, {
 				method: 'POST',
@@ -108,16 +110,18 @@
 			const reply = (await response.json().catch(() => null)) as {
 				ok?: boolean;
 				message?: string;
+				offline?: boolean;
 			} | null;
 
-			if (!reply) return { ok: false, message: 'The bot did not answer.' };
+			if (!reply) return { ok: false, message: 'The bot did not answer.', offline: false };
 
 			return {
 				ok: response.ok && reply.ok !== false,
-				message: reply.message ?? 'That request failed.'
+				message: reply.message ?? 'That request failed.',
+				offline: reply.offline === true
 			};
 		} catch {
-			return { ok: false, message: 'Could not reach the bot.' };
+			return { ok: false, message: 'Could not reach the bot.', offline: false };
 		}
 	}
 
@@ -125,11 +129,8 @@
 
 	async function complete(entry: Moderation) {
 		const ok = await panel.act(`complete:${entry.id}`, {
-			action: 'moderation.complete',
-			id: entry.id,
-			username: entry.username,
-			reason: entry.reason,
-			moderator: entry.moderator
+			action: 'bolo.complete',
+			id: entry.id
 		});
 
 		if (ok) await load();
@@ -149,22 +150,9 @@
 		for (const [index, entry] of targets.entries()) {
 			progress = { ...progress, [entry.id]: 'pending' };
 
-			const banned = await send({
-				action: 'player',
-				command: 'ban',
-				playerId: entry.userId,
-				username: entry.username
-			});
+			const marked = await send({ action: 'bolo.complete', id: entry.id });
 
-			const marked = banned.ok
-				? await send({
-						action: 'moderation.complete',
-						id: entry.id,
-						username: entry.username,
-						reason: entry.reason,
-						moderator: entry.moderator
-					})
-				: banned;
+			if (marked.offline) panel.serverOffline = true;
 
 			if (!marked.ok) {
 				progress = { ...progress, [entry.id]: 'error' };

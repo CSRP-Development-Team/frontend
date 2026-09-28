@@ -24,6 +24,7 @@
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import { intents } from '$lib/intents.svelte';
 	import Dock from '$lib/components/panel/Dock.svelte';
+	import ServerOfflineNotice from '$lib/components/panel/ServerOfflineNotice.svelte';
 	import Logs from '$lib/components/panel/Logs.svelte';
 	import Menu, { type MenuItem } from '$lib/components/panel/Menu.svelte';
 	import Moderations from '$lib/components/panel/Moderations.svelte';
@@ -861,6 +862,8 @@
 {/if}
 
 <Dock {panel} {now} documentation={panelOptions.documentation} bind:open={dockPane} />
+
+<ServerOfflineNotice bind:open={panel.serverOffline} />
 
 <Speech
 	{panel}

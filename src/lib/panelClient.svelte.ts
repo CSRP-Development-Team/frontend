@@ -43,6 +43,7 @@ interface Result {
 	ok: boolean;
 	message: string;
 	data: unknown;
+	offline?: boolean;
 }
 
 export interface Announcement {
@@ -97,6 +98,7 @@ export class Panel {
 	stale = $state(false);
 	ready = $state(false);
 	pending = $state<string | null>(null);
+	serverOffline = $state(false);
 
 	guildId = $state('');
 	level = $state(0);
@@ -366,6 +368,11 @@ export class Panel {
 			const result = (await response.json().catch(() => null)) as Result | null;
 			if (!result) {
 				toast('That action failed, try again shortly.', 'error');
+				return false;
+			}
+
+			if (result.offline) {
+				this.serverOffline = true;
 				return false;
 			}
 

@@ -117,11 +117,8 @@
 
 	async function complete(entry: Moderation) {
 		const done = await panel.act(`complete:${entry.id}`, {
-			action: 'moderation.complete',
-			id: entry.id,
-			username: entry.username,
-			reason: entry.reason,
-			moderator: entry.moderator
+			action: 'bolo.complete',
+			id: entry.id
 		});
 
 		if (done) history.refresh();

@@ -272,6 +272,33 @@ const commands: Record<string, Command> = {
 		}
 	},
 
+	'bolo.complete': {
+		level: punishmentLevel,
+		run: async (access, body) => {
+			const id = str(body.id);
+			if (!id) return bad('Unknown BOLO.');
+
+			const reply = await call(
+				access.token,
+				`/${access.guildId}/CompleteBolo?ID=${encodeURIComponent(id)}`,
+				{
+					method: 'POST'
+				}
+			);
+			if (!reply) return bad('The bot is not responding right now, try again shortly.', 502);
+
+			if (reply.status !== 200) {
+				const message = readable(str(reply.body.message)) || 'That BOLO could not be completed.';
+				return json(
+					{ ok: false, message, offline: reply.body.offline === true, data: null },
+					{ status: reply.status === 429 ? 429 : 400 }
+				);
+			}
+
+			return ok(`Banned in game and marked complete.`);
+		}
+	},
+
 	'command.run': {
 		level: managementLevel,
 		run: (access, body) => {
