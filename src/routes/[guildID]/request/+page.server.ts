@@ -1,5 +1,5 @@
 import { error, fail } from '@sveltejs/kit';
-import { getGuilds } from '$lib/server/guilds';
+import { isAffiliate } from '$lib/server/affiliates';
 import { getOverviewGuild, getOverviewSettings } from '$lib/server/overview';
 import { waitLabel } from '$lib/server/panel';
 import { throttle, throttleMessage } from '$lib/server/ratelimit';
@@ -17,9 +17,7 @@ export const load: PageServerLoad = async (event) => {
 	await requireUser(event.locals, event.url);
 
 	const token = event.cookies.get(sessionCookie) ?? '';
-	const guilds = await getGuilds(token, guildId);
-	if (!guilds) error(502, 'Your servers are unavailable right now, try again shortly.');
-	if (!guilds.some((entry) => entry.id === guildId)) error(404, 'That server does not exist.');
+	if (!(await isAffiliate(guildId))) error(404, 'That server does not exist.');
 
 	const overview = await getOverviewSettings(guildId);
 	if (!overview.enabled || !overview.panels.priorities) {
@@ -48,11 +46,7 @@ export const actions: Actions = {
 		const wait = throttle(`request:${token}:${guildId}`);
 		if (wait) return fail(429, { field: '', message: throttleMessage(wait) });
 
-		const guilds = await getGuilds(token, guildId);
-		if (!guilds) {
-			return fail(502, { field: '', message: 'This server is unavailable right now.' });
-		}
-		if (!guilds.some((entry) => entry.id === guildId)) {
+		if (!(await isAffiliate(guildId))) {
 			return fail(404, { field: '', message: 'That server does not exist.' });
 		}
 
