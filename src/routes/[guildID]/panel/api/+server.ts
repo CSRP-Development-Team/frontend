@@ -273,7 +273,6 @@ const commands: Record<string, Command> = {
 	},
 
 	'bolo.complete': {
-		level: punishmentLevel,
 		run: async (access, body) => {
 			const id = str(body.id);
 			if (!id) return bad('Unknown BOLO.');

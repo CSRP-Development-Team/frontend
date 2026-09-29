@@ -186,7 +186,7 @@
 
 <svelte:window onkeydown={(event) => event.key === 'Escape' && close()} />
 
-{#if active.length && panel.canEditPunishments}
+{#if active.length && panel.canCompleteBolos}
 	<div class="flex items-center gap-2 border-b border-line px-5 py-3">
 		<p class="min-w-0 flex-1 truncate text-xs text-muted">
 			{active.length} active BOLO{active.length === 1 ? '' : 's'}
@@ -212,7 +212,7 @@
 				<p class="mt-1 text-xs text-muted">{ago(entry.epoch, now)} - by {entry.moderator}</p>
 			</div>
 
-			{#if panel.canEditPunishments}
+			{#if panel.canCompleteBolos}
 				<button
 					type="button"
 					onclick={() => complete(entry)}

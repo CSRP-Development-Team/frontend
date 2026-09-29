@@ -161,7 +161,7 @@
 			}
 		];
 
-		if (isBolo(entry) && panel.canEditPunishments) {
+		if (isBolo(entry) && panel.canCompleteBolos) {
 			items.push({
 				label: 'Mark BOLO as completed',
 				icon: Check,
@@ -214,7 +214,7 @@
 			<div class="flex shrink-0 gap-1">
 				<ModerationInfo {panel} {entry} />
 
-				{#if bolo && panel.canEditPunishments}
+				{#if bolo && panel.canCompleteBolos}
 					<button
 						type="button"
 						disabled={!!panel.pending}

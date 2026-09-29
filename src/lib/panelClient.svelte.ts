@@ -103,6 +103,7 @@ export class Panel {
 	guildId = $state('');
 	level = $state(0);
 	canBan = $state(false);
+	canCompleteBolos = $state(false);
 	me = $state('');
 	focus = $state<{ id: string; username: string } | null>(null);
 	announcements = $state<Announcement[]>([]);
@@ -120,10 +121,11 @@ export class Panel {
 		level: number,
 		discordId: string,
 		initial: Snapshot | null,
-		canBan: boolean
+		canBan: boolean,
+		canCompleteBolos = false
 	) {
 		this.snapshot = blankSnapshot();
-		this.sync(guildId, level, discordId, initial, canBan);
+		this.sync(guildId, level, discordId, initial, canBan, canCompleteBolos);
 	}
 
 	sync(
@@ -131,11 +133,13 @@ export class Panel {
 		level: number,
 		discordId: string,
 		snapshot: Snapshot | null,
-		canBan: boolean
+		canBan: boolean,
+		canCompleteBolos = false
 	) {
 		this.guildId = guildId;
 		this.level = level;
 		this.canBan = canBan;
+		this.canCompleteBolos = canCompleteBolos;
 		this.me = discordId;
 
 		if (!snapshot || this.ready) return;

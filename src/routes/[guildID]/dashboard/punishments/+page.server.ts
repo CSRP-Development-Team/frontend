@@ -7,6 +7,7 @@ import {
 	getSettings,
 	group,
 	id,
+	ids,
 	payload,
 	saveSettings,
 	savePunishmentType,
@@ -33,6 +34,7 @@ export interface PunishmentSettings {
 	kick_channel: string;
 	ban_channel: string;
 	bolo_channel: string;
+	bolo_complete_roles: string[];
 }
 
 function read(raw: Record<string, unknown>): PunishmentSettings {
@@ -43,7 +45,8 @@ function read(raw: Record<string, unknown>): PunishmentSettings {
 		channel: id(punishments.channel),
 		kick_channel: id(punishments.kick_channel),
 		ban_channel: id(punishments.ban_channel),
-		bolo_channel: id(punishments.bolo_channel)
+		bolo_channel: id(punishments.bolo_channel),
+		bolo_complete_roles: ids(punishments.bolo_complete_roles)
 	};
 }
 

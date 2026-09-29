@@ -65,7 +65,8 @@
 	let { data }: { data: PageData } = $props();
 
 	const panel = untrack(
-		() => new Panel(data.guild.id, data.level, data.discordId, null, data.canBan)
+		() =>
+			new Panel(data.guild.id, data.level, data.discordId, null, data.canBan, data.canCompleteBolos)
 	);
 
 	let panelOptions = $state(blankOptions());
@@ -136,11 +137,11 @@
 	});
 
 	$effect(() => {
-		const { guild, level, discordId, snapshot, canBan } = data;
+		const { guild, level, discordId, snapshot, canBan, canCompleteBolos } = data;
 
 		void snapshot
 			.catch(() => blankSnapshot())
-			.then((value) => panel.sync(guild.id, level, discordId, value, canBan));
+			.then((value) => panel.sync(guild.id, level, discordId, value, canBan, canCompleteBolos));
 	});
 
 	$effect(() => {

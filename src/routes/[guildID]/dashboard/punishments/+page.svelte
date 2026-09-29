@@ -11,6 +11,7 @@
 	import Field from '$lib/components/settings/Field.svelte';
 	import ChannelSelect from '$lib/components/settings/ChannelSelect.svelte';
 	import Input from '$lib/components/settings/Input.svelte';
+	import Roles from '$lib/components/settings/Roles.svelte';
 	import SaveBar from '$lib/components/settings/SaveBar.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
 	import Switch from '$lib/components/Switch.svelte';
@@ -144,12 +145,21 @@
 				: 'pointer-events-none opacity-50'}"
 			inert={!form.value.enabled}
 		>
-			<Field
-				label="Punishment Logs"
-				description="Every punishment lands here unless its type sends somewhere else."
-			>
-				<ChannelSelect bind:value={form.value.channel} />
-			</Field>
+			<div class="flex flex-col gap-6">
+				<Field
+					label="Punishment Logs"
+					description="Every punishment lands here unless its type sends somewhere else."
+				>
+					<ChannelSelect bind:value={form.value.channel} />
+				</Field>
+
+				<Field
+					label="Who Can Complete BOLOs"
+					description="Completing a BOLO bans the player in game. Admins and management always can; add roles here, such as your in-game admins, to let them without making them bot admins."
+				>
+					<Roles bind:selected={form.value.bolo_complete_roles} placeholder="Admins only" />
+				</Field>
+			</div>
 		</div>
 	</Card>
 

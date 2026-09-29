@@ -732,6 +732,11 @@ async function getRobloxAvatar(token: string, userId: string): Promise<string> {
 	});
 }
 
+export async function canCompleteBolos(token: string, guildId: string): Promise<boolean> {
+	const reply = await call(token, `/${guildId}/CanCompleteBolos`);
+	return reply?.status === 200 && reply.body.allowed === true;
+}
+
 export async function getDiscordProfile(
 	token: string,
 	discordId: string
