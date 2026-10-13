@@ -1,7 +1,8 @@
 <script lang="ts">
+	import DepartmentBadge from '$lib/components/departments/DepartmentBadge.svelte';
 	import Settings2 from '@lucide/svelte/icons/settings-2';
 	import { page } from '$app/state';
-	import { departmentHref, initials } from '$lib/departments';
+	import { departmentHref } from '$lib/departments';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -13,12 +14,7 @@
 <svelte:head><title>{department.name} - CSRP Moderation</title></svelte:head>
 
 <div class="flex flex-wrap items-start gap-4">
-	<span
-		class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
-		style="background: {department.colour}"
-	>
-		{department.shortName.slice(0, 4) || initials(department.name)}
-	</span>
+	<DepartmentBadge {department} size="h-14 w-14 rounded-xl text-sm" />
 
 	<div class="min-w-0 flex-1">
 		<h1 class="text-3xl font-bold tracking-[-0.03em]">{department.name}</h1>

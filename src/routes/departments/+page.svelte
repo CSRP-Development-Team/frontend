@@ -1,7 +1,8 @@
 <script lang="ts">
+	import DepartmentBadge from '$lib/components/departments/DepartmentBadge.svelte';
 	import Building2 from '@lucide/svelte/icons/building-2';
 	import { page } from '$app/state';
-	import { departmentHref, initials } from '$lib/departments';
+	import { departmentHref } from '$lib/departments';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -33,12 +34,7 @@
 					href={departmentHref(page.url, entry.id)}
 					class="flex items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:bg-white/5"
 				>
-					<span
-						class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
-						style="background: {entry.colour}"
-					>
-						{entry.shortName.slice(0, 4) || initials(entry.name)}
-					</span>
+					<DepartmentBadge department={entry} size="h-11 w-11 rounded-lg text-xs" />
 					<span class="min-w-0">
 						<span class="block truncate font-medium">{entry.name}</span>
 						<span class="block truncate text-sm text-muted">

@@ -150,6 +150,7 @@
 	};
 
 	function role(guild: Guild): string {
+		if (guild.departmentId) return 'Department';
 		return (
 			roles[guild.permissionLevel] ?? (guild.applicationAccess ? 'Application Reviewer' : 'Member')
 		);
@@ -315,7 +316,7 @@
 						? 'cursor-grab select-none active:cursor-grabbing'
 						: 'hover:border-white/20'} {dragging === guild.id ? 'opacity-40' : ''}"
 				>
-					{#if guild.overviewEnabled && !arranging}
+					{#if guild.overviewEnabled && !guild.departmentId && !arranging}
 						<a
 							href={overview(guild)}
 							aria-label="Open {guild.name} overview"
@@ -364,7 +365,13 @@
 
 						<div class="mt-3 flex flex-wrap items-center gap-2">
 							<h2 class="truncate font-semibold">{guild.name}</h2>
-							{#if official.has(guild.id)}
+							{#if guild.departmentId}
+								<span
+									class="rounded-full border border-[#db514d]/25 bg-[#db514d]/10 px-2 py-0.5 text-[11px] font-semibold text-[#db514d]"
+								>
+									Department Server
+								</span>
+							{:else if official.has(guild.id)}
 								<span
 									class="rounded-full border border-[#5799ef]/25 bg-[#5799ef]/10 px-2 py-0.5 text-[11px] font-semibold text-[#5799ef]"
 								>
@@ -386,7 +393,14 @@
 								? 'pointer-events-none opacity-50'
 								: ''}"
 						>
-							{#if guild.permissionLevel >= 1}
+							{#if guild.departmentId}
+								<a
+									href="{data.departmentsUrl}/{guild.departmentId}"
+									class="flex-1 rounded-lg border border-line bg-white/5 px-3 py-2 text-center text-sm font-semibold transition-colors hover:bg-white/10 pointer-coarse:py-3"
+								>
+									Department
+								</a>
+							{:else if guild.permissionLevel >= 1}
 								<a
 									href={panel(guild)}
 									class="flex-1 rounded-lg border border-line bg-white/5 px-3 py-2 text-center text-sm font-semibold transition-colors hover:bg-white/10 pointer-coarse:py-3"
@@ -394,7 +408,7 @@
 									Panel
 								</a>
 							{/if}
-							{#if dashboardHref}
+							{#if dashboardHref && !guild.departmentId}
 								<a
 									href={dashboardHref}
 									class="flex-1 rounded-lg border border-line bg-white/5 px-3 py-2 text-center text-sm font-semibold transition-colors hover:bg-white/10 pointer-coarse:py-3"

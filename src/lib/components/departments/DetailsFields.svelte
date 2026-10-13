@@ -45,6 +45,6 @@
 
 	<div class="flex items-center gap-3 sm:col-span-2">
 		<ColorPicker bind:value={details.colour} label="Colour" />
-		<span class="text-sm text-muted">The department's colour</span>
+		<span class="text-sm text-muted">Used when the department's server has no icon</span>
 	</div>
 </div>

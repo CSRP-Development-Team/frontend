@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DepartmentBadge from '$lib/components/departments/DepartmentBadge.svelte';
 	import Building2 from '@lucide/svelte/icons/building-2';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Link2 from '@lucide/svelte/icons/link-2';
@@ -109,12 +110,7 @@
 			<ul class="divide-y divide-line">
 				{#each data.departments as department (department.id)}
 					<li class="flex flex-wrap items-center gap-4 px-6 py-4">
-						<span
-							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
-							style="background: {department.colour}"
-						>
-							{department.shortName.slice(0, 4) || initials(department.name)}
-						</span>
+						<DepartmentBadge {department} size="h-10 w-10 rounded-lg text-xs" />
 
 						<div class="min-w-0 flex-1">
 							<div class="flex flex-wrap items-center gap-2">

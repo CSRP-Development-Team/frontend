@@ -1,5 +1,6 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import type { ActionFailure, Cookies } from '@sveltejs/kit';
+import { departmentsUrl } from './departments';
 import { cachedGuilds, getGuilds, type Guild } from './guilds';
 import { throttle, throttleMessage } from './ratelimit';
 import { requireToken, sessionCookie } from './session';
@@ -34,7 +35,8 @@ function pending(guildId: string): Guild {
 		permissionLevel: 3,
 		applicationAccess: false,
 		overviewEnabled: true,
-		pinned: false
+		pinned: false,
+		departmentId: ''
 	};
 }
 
@@ -62,6 +64,7 @@ function routeAccess(url: URL): { reviewer: boolean; level: number } {
 function check(guilds: Guild[], guildId: string, url: URL, custom = false): Guild {
 	const guild = guilds.find((entry) => entry.id === guildId);
 	if (!guild) error(404, 'You do not have access to that server.');
+	if (guild.departmentId) redirect(303, `${departmentsUrl()}/${guild.departmentId}`);
 
 	const { reviewer, level } = routeAccess(url);
 	if (guild.permissionLevel < level && !(reviewer && guild.applicationAccess) && !custom) {

@@ -1,9 +1,10 @@
 <script lang="ts">
+	import DepartmentBadge from '$lib/components/departments/DepartmentBadge.svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { fly } from 'svelte/transition';
 	import { page } from '$app/state';
-	import { departmentHref, initials } from '$lib/departments';
+	import { departmentHref } from '$lib/departments';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: import('svelte').Snippet } = $props();
@@ -54,8 +55,7 @@
 					class="flex max-w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-white/5"
 				>
 					{#if current}
-						<span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {current.colour}"
-						></span>
+						<DepartmentBadge department={current} size="h-6 w-6 rounded-md text-[9px]" />
 						<span class="truncate font-medium">{current.name}</span>
 					{:else}
 						<span class="text-muted">Pick a department</span>
@@ -74,12 +74,7 @@
 								onclick={() => (switching = false)}
 								class="flex items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-white/5"
 							>
-								<span
-									class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold text-white"
-									style="background: {entry.colour}"
-								>
-									{entry.shortName.slice(0, 4) || initials(entry.name)}
-								</span>
+								<DepartmentBadge department={entry} size="h-8 w-8 rounded-lg text-[10px]" />
 								<span class="truncate">{entry.name}</span>
 							</a>
 						{/each}

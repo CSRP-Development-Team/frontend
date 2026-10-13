@@ -37,6 +37,7 @@ export default defineConfig(
 			'src/routes/[[]guildID[]]/server/+page.svelte',
 			'src/routes/[[]guildID[]]/dashboard/departments/+page.svelte',
 			'src/routes/departments/**/*.svelte',
+			'src/routes/guilds/+page.svelte',
 			'src/lib/components/Markdown.svelte',
 			'src/lib/components/ProofList.svelte',
 			'src/lib/components/discord/MessagePreview.svelte',

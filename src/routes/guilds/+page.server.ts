@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { getAffiliates } from '$lib/server/affiliates';
+import { departmentsUrl } from '$lib/server/departments';
 import { getGuilds, pinGuild, refreshGuilds, refreshWait } from '$lib/server/guilds';
 import { throttle, throttleMessage } from '$lib/server/ratelimit';
 import { requireToken, sessionCookie } from '$lib/server/session';
@@ -14,7 +15,8 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		username: locals.session.then((user) => user?.username ?? ''),
 		guilds: getGuilds(token),
 		affiliates: getAffiliates(),
-		wait: refreshWait(token)
+		wait: refreshWait(token),
+		departmentsUrl: departmentsUrl()
 	};
 };
 

@@ -1,6 +1,7 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import type { Cookies } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { departmentsUrl } from './departments';
 import { getGuilds } from './guilds';
 import {
 	getLiveServer,
@@ -46,6 +47,7 @@ export async function authorizePanel(event: PanelEvent): Promise<PanelAccess> {
 
 	const guild = guilds.find((entry) => entry.id === guildId);
 	if (!guild) error(404, 'You do not have access to that server.');
+	if (guild.departmentId) redirect(303, `${departmentsUrl()}/${guild.departmentId}`);
 	const permissions = await getPermissions(token, guildId);
 
 	const custom =

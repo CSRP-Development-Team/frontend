@@ -12,6 +12,7 @@ export interface Guild {
 	applicationAccess: boolean;
 	overviewEnabled: boolean;
 	pinned: boolean;
+	departmentId: string;
 }
 
 interface RawGuild {
@@ -25,6 +26,7 @@ interface RawGuild {
 	ApplicationAccess?: boolean;
 	OverviewEnabled?: boolean;
 	Pinned?: boolean;
+	Department?: string;
 }
 
 const ttl = 5 * 60_000;
@@ -64,7 +66,8 @@ function normalize(raw: RawGuild): Guild {
 		permissionLevel: raw.PermissionLevel ?? 0,
 		applicationAccess: raw.ApplicationAccess ?? false,
 		overviewEnabled: raw.OverviewEnabled !== false,
-		pinned: raw.Pinned ?? false
+		pinned: raw.Pinned ?? false,
+		departmentId: raw.Department ?? ''
 	};
 }
 
