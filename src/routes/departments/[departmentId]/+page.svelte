@@ -7,7 +7,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Select from '$lib/components/settings/Select.svelte';
-	import { departmentHref } from '$lib/departments';
+	import { departmentHref, stopwatch } from '$lib/departments';
 	import { duration } from '$lib/staff';
 	import { toast } from '$lib/toast.svelte';
 	import type { PageData } from './$types';
@@ -86,11 +86,11 @@
 					{#if me.active.type_name}· {me.active.type_name}{/if}
 				</p>
 				<p class="mt-1 font-mono text-4xl font-semibold tabular-nums">
-					{duration(live(me.active))}
+					{stopwatch(live(me.active))}
 				</p>
 			{:else}
 				<p class="mt-4 text-sm text-muted">Off duty</p>
-				<p class="mt-1 font-mono text-4xl font-semibold text-muted tabular-nums">0m</p>
+				<p class="mt-1 font-mono text-4xl font-semibold text-muted tabular-nums">0s</p>
 			{/if}
 
 			<div class="mt-5">
@@ -217,7 +217,7 @@
 							>
 								{shift.on_break
 									? 'Break'
-									: duration(clock - shift.started_at - shift.break_seconds)}
+									: stopwatch(clock - shift.started_at - shift.break_seconds)}
 							</span>
 						</li>
 					{/each}

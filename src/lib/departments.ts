@@ -162,3 +162,13 @@ export const weekdays = [
 	'Saturday',
 	'Sunday'
 ];
+
+export function stopwatch(seconds: number): string {
+	const total = Math.max(0, Math.floor(seconds));
+	const hours = Math.floor(total / 3600);
+	const minutes = Math.floor((total % 3600) / 60);
+
+	if (hours) return `${hours}h ${minutes}m ${total % 60}s`;
+	if (minutes) return `${minutes}m ${total % 60}s`;
+	return `${total}s`;
+}
