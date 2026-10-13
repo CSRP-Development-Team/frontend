@@ -3,8 +3,14 @@ import type {
 	Department,
 	DepartmentAccessRole,
 	DepartmentDetails,
+	DepartmentMember,
 	DepartmentRank,
-	LinkableServer
+	DepartmentShift,
+	DutyState,
+	LinkableServer,
+	OnDuty,
+	ShiftSettings,
+	WeekRow
 } from '../departments';
 import type { Role } from './discord';
 import { call, type Reply } from './panel';
@@ -32,6 +38,12 @@ export interface DepartmentOverview {
 	department: Department;
 	catalog: Record<string, string>;
 	teams: string[];
+	shifts: ShiftSettings;
+}
+
+export interface DepartmentChannel {
+	id: string;
+	name: string;
 }
 
 function reason(reply: Reply | null, fallback: string): string {
@@ -205,7 +217,8 @@ export async function getOverview(
 		overview: {
 			department,
 			catalog: catalog(reply.body.catalog),
-			teams: strings(reply.body.teams)
+			teams: strings(reply.body.teams),
+			shifts: reply.body.shifts as ShiftSettings
 		},
 		message: ''
 	};
@@ -231,6 +244,7 @@ export async function saveDepartmentSettings(
 		ranks: DepartmentRank[];
 		access_roles: DepartmentAccessRole[];
 		details: DepartmentDetails;
+		shifts: ShiftSettings;
 	}
 ): Promise<string | null> {
 	const reply = await call(token, `/Departments/${departmentId}/Settings`, {
@@ -238,4 +252,129 @@ export async function saveDepartmentSettings(
 		body: JSON.stringify(settings)
 	});
 	return reply?.status === 200 ? null : reason(reply, 'Could not save those settings.');
+}
+
+export async function getDepartmentChannels(
+	token: string,
+	departmentId: string
+): Promise<DepartmentChannel[]> {
+	const reply = await call(token, `/Departments/${departmentId}/Channels`);
+	if (reply?.status !== 200) return [];
+
+	return list(reply.body.channels).map((channel) => ({
+		id: string(channel.id),
+		name: string(channel.name)
+	}));
+}
+
+export async function getShifts(
+	token: string,
+	departmentId: string
+): Promise<{ me: DutyState; active: OnDuty[] } | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Shifts`, {}, 20_000);
+	if (reply?.status !== 200) return null;
+
+	return { me: reply.body.me as DutyState, active: list(reply.body.active) as unknown as OnDuty[] };
+}
+
+export async function shiftAction(
+	token: string,
+	departmentId: string,
+	action: 'start' | 'break' | 'end',
+	typeId = ''
+): Promise<string | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Shifts/${action}`, {
+		method: 'POST',
+		body: JSON.stringify({ type_id: typeId })
+	});
+	return reply?.status === 200 ? null : reason(reply, 'That did not work, try again shortly.');
+}
+
+export async function getWeek(
+	token: string,
+	departmentId: string,
+	offset: number
+): Promise<{ weekStart: number; weekEnd: number; quota: number; rows: WeekRow[] } | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Week?offset=${offset}`, {}, 20_000);
+	if (reply?.status !== 200) return null;
+
+	return {
+		weekStart: Number(reply.body.week_start) || 0,
+		weekEnd: Number(reply.body.week_end) || 0,
+		quota: Number(reply.body.quota) || 0,
+		rows: list(reply.body.rows) as unknown as WeekRow[]
+	};
+}
+
+export async function getHistory(
+	token: string,
+	departmentId: string,
+	userId: string,
+	offset: number
+): Promise<DepartmentShift[] | null> {
+	const reply = await call(
+		token,
+		`/Departments/${departmentId}/History/${userId}?offset=${offset}`
+	);
+	if (reply?.status !== 200) return null;
+
+	return list(reply.body.shifts) as unknown as DepartmentShift[];
+}
+
+export async function manageShift(
+	token: string,
+	departmentId: string,
+	body: { action: string; user_id?: string; type_id?: string; seconds?: number; shift_id?: string }
+): Promise<string | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Manage`, {
+		method: 'POST',
+		body: JSON.stringify(body)
+	});
+	return reply?.status === 200 ? null : reason(reply, 'That did not work, try again shortly.');
+}
+
+export async function getMembers(
+	token: string,
+	departmentId: string
+): Promise<DepartmentMember[] | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Members`, {}, 20_000);
+	if (reply?.status !== 200) return null;
+
+	return list(reply.body.members) as unknown as DepartmentMember[];
+}
+
+export async function assignCallsign(
+	token: string,
+	departmentId: string,
+	userId: string,
+	callsign: string
+): Promise<string | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Members/${userId}/Callsign`, {
+		method: 'PUT',
+		body: JSON.stringify({ callsign })
+	});
+	return reply?.status === 200 ? null : reason(reply, 'Could not save that callsign.');
+}
+
+export async function denyCallsign(
+	token: string,
+	departmentId: string,
+	userId: string
+): Promise<string | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Members/${userId}/Deny`, {
+		method: 'POST'
+	});
+	return reply?.status === 200 ? null : reason(reply, 'Could not deny that request.');
+}
+
+export async function requestCallsign(
+	token: string,
+	departmentId: string,
+	callsign: string
+): Promise<string | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Callsign`, {
+		method: 'POST',
+		body: JSON.stringify({ callsign })
+	});
+	return reply?.status === 200 ? null : reason(reply, 'Could not send that request.');
 }

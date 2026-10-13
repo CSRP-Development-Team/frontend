@@ -1,17 +1,17 @@
 <script lang="ts">
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import { page } from '$app/state';
 	import DetailsFields from '$lib/components/departments/DetailsFields.svelte';
 	import Card from '$lib/components/settings/Card.svelte';
+	import Duration from '$lib/components/settings/Duration.svelte';
 	import Input from '$lib/components/settings/Input.svelte';
 	import RoleSelect from '$lib/components/settings/RoleSelect.svelte';
 	import SaveBar from '$lib/components/settings/SaveBar.svelte';
+	import Select from '$lib/components/settings/Select.svelte';
 	import Switch from '$lib/components/Switch.svelte';
-	import { departmentHref } from '$lib/departments';
+	import { weekdays } from '$lib/departments';
 	import { editable } from '$lib/settingsForm.svelte';
 	import type { PageData } from './$types';
 
@@ -40,6 +40,33 @@
 		];
 	}
 
+	const zones = [
+		{ value: 'America/Los_Angeles', label: 'Pacific time' },
+		{ value: 'America/Denver', label: 'Mountain time' },
+		{ value: 'America/Chicago', label: 'Central time' },
+		{ value: 'America/New_York', label: 'Eastern time' },
+		{ value: 'UTC', label: 'UTC' },
+		{ value: 'Europe/London', label: 'UK time' },
+		{ value: 'Europe/Berlin', label: 'Central European time' },
+		{ value: 'Australia/Sydney', label: 'Sydney time' }
+	];
+
+	const dayOptions = weekdays.map((day, index) => ({ value: String(index), label: day }));
+	const hourOptions = Array.from({ length: 24 }, (_, hour) => ({
+		value: String(hour),
+		label: `${String(hour).padStart(2, '0')}:00`
+	}));
+	const channelOptions = $derived(
+		data.channels.map((channel) => ({ value: channel.id, label: channel.name, prefix: '#' }))
+	);
+
+	function addType() {
+		form.value.shifts.types = [
+			...form.value.shifts.types,
+			{ id: crypto.randomUUID(), name: '', role_id: '', allowed_role_ids: [] }
+		];
+	}
+
 	function toggle(entry: { permissions: string[] }, key: string, on: boolean) {
 		entry.permissions = on
 			? [...new Set([...entry.permissions, key])]
@@ -49,16 +76,7 @@
 
 <svelte:head><title>Settings - {data.department.name} - CSRP Moderation</title></svelte:head>
 
-<a
-	href={departmentHref(page.url, data.department.id)}
-	class="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-white"
->
-	<ArrowLeft class="h-4 w-4" />
-	{data.department.name}
-</a>
-
-<h1 class="mt-3 text-3xl font-bold tracking-[-0.03em]">Settings</h1>
-<p class="mt-2 max-w-2xl text-muted">
+<p class="max-w-2xl text-muted">
 	Management of the main server and the owner and administrators of the department's server always
 	have every permission. Everyone else gets what their access roles give them.
 </p>
@@ -227,6 +245,134 @@
 					{/each}
 				</ul>
 			{/if}
+		</Card>
+
+		<Card
+			title="Shifts"
+			description="How going on duty works. Members use the dashboard or /department duty in the department server."
+		>
+			<div class="grid gap-5 px-6 py-5 sm:grid-cols-2">
+				<div>
+					<span class="text-sm text-muted">Shift log channel</span>
+					<div class="mt-2">
+						<Select
+							options={channelOptions}
+							bind:value={form.value.shifts.log_channel}
+							placeholder="No shift log"
+							clearable
+							label="Shift log channel"
+						/>
+					</div>
+				</div>
+
+				<div>
+					<span class="text-sm text-muted">On duty role</span>
+					<div class="mt-2">
+						<RoleSelect
+							roles={data.roles}
+							selected={form.value.shifts.on_duty_role ? [form.value.shifts.on_duty_role] : []}
+							onchange={(selected) => (form.value.shifts.on_duty_role = selected[0] ?? '')}
+							single
+							placeholder="No role"
+							label="On duty role"
+						/>
+					</div>
+				</div>
+
+				<div>
+					<span class="text-sm text-muted">Week starts</span>
+					<div class="mt-2 grid grid-cols-2 gap-2">
+						<Select
+							options={dayOptions}
+							value={String(form.value.shifts.week_day)}
+							onchange={(next) => (form.value.shifts.week_day = Number(next))}
+							label="Week start day"
+						/>
+						<Select
+							options={hourOptions}
+							value={String(form.value.shifts.week_hour)}
+							onchange={(next) => (form.value.shifts.week_hour = Number(next))}
+							label="Week start hour"
+						/>
+					</div>
+				</div>
+
+				<div>
+					<span class="text-sm text-muted">Time zone</span>
+					<div class="mt-2">
+						<Select options={zones} bind:value={form.value.shifts.time_zone} label="Time zone" />
+					</div>
+				</div>
+
+				<div class="sm:col-span-2">
+					<span class="text-sm text-muted">Weekly quota</span>
+					<div class="mt-2 max-w-sm">
+						<Duration bind:seconds={form.value.shifts.quota} units={['minutes', 'hours']} />
+					</div>
+					<p class="mt-1 text-xs text-muted">Set it to 0 for no quota.</p>
+				</div>
+			</div>
+
+			<div class="border-t border-line px-6 py-5">
+				<div class="flex items-center justify-between gap-3">
+					<div>
+						<p class="text-sm font-medium">Shift types</p>
+						<p class="text-xs text-muted">
+							Optional. With types, members pick one when they go on duty.
+						</p>
+					</div>
+					<button
+						type="button"
+						onclick={addType}
+						class="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-white/5"
+					>
+						<Plus class="h-4 w-4" />
+						Add type
+					</button>
+				</div>
+
+				{#if form.value.shifts.types.length}
+					<ul class="mt-4 flex flex-col gap-3">
+						{#each form.value.shifts.types as entry (entry.id)}
+							<li
+								class="grid gap-3 rounded-lg border border-line bg-bg p-4 sm:grid-cols-[1fr_1fr_1fr_auto]"
+							>
+								<Input
+									bind:value={entry.name}
+									maxlength={50}
+									placeholder="Patrol"
+									label="Type name"
+								/>
+								<RoleSelect
+									roles={data.roles}
+									selected={entry.role_id ? [entry.role_id] : []}
+									onchange={(selected) => (entry.role_id = selected[0] ?? '')}
+									single
+									placeholder="No extra role"
+									label="Role while on this type"
+								/>
+								<RoleSelect
+									roles={data.roles}
+									bind:selected={entry.allowed_role_ids}
+									placeholder="Open to everyone"
+									label="Who can use it"
+								/>
+								<button
+									type="button"
+									onclick={() =>
+										(form.value.shifts.types = form.value.shifts.types.filter(
+											(item) => item.id !== entry.id
+										))}
+									aria-label="Delete {entry.name || 'shift type'}"
+									class="rounded-lg border border-line p-2 text-muted transition-colors hover:bg-red-500/10 hover:text-red-400"
+								>
+									<Trash2 class="h-4 w-4" />
+								</button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
 		</Card>
 	{/if}
 </div>

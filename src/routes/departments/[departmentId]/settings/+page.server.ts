@@ -1,6 +1,15 @@
 import { error, fail } from '@sveltejs/kit';
-import type { DepartmentAccessRole, DepartmentDetails, DepartmentRank } from '$lib/departments';
-import { getDepartmentRoles, saveDepartmentSettings } from '$lib/server/departments';
+import type {
+	DepartmentAccessRole,
+	DepartmentDetails,
+	DepartmentRank,
+	ShiftSettings
+} from '$lib/departments';
+import {
+	getDepartmentChannels,
+	getDepartmentRoles,
+	saveDepartmentSettings
+} from '$lib/server/departments';
 import { throttle, throttleMessage } from '$lib/server/ratelimit';
 import { requireToken } from '$lib/server/session';
 import { payload } from '$lib/server/settings';
@@ -10,6 +19,12 @@ export interface DepartmentSettings {
 	details: DepartmentDetails;
 	ranks: DepartmentRank[];
 	access_roles: DepartmentAccessRole[];
+	shifts: ShiftSettings;
+}
+
+function number(value: unknown): number {
+	const parsed = Number(value);
+	return Number.isFinite(parsed) ? Math.round(parsed) : 0;
 }
 
 function list(value: unknown): Record<string, unknown>[] {
@@ -29,6 +44,10 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 		input.details && typeof input.details === 'object'
 			? (input.details as Record<string, unknown>)
 			: {};
+	const shifts =
+		input.shifts && typeof input.shifts === 'object'
+			? (input.shifts as Record<string, unknown>)
+			: {};
 
 	return {
 		details: {
@@ -47,19 +66,42 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 			name: string(entry.name),
 			role_ids: strings(entry.role_ids),
 			permissions: strings(entry.permissions)
-		}))
+		})),
+		shifts: {
+			log_channel: string(shifts.log_channel),
+			on_duty_role: string(shifts.on_duty_role),
+			types: list(shifts.types).map((entry) => ({
+				id: string(entry.id),
+				name: string(entry.name),
+				role_id: string(entry.role_id),
+				allowed_role_ids: strings(entry.allowed_role_ids)
+			})),
+			week_day: number(shifts.week_day),
+			week_hour: number(shifts.week_hour),
+			time_zone: string(shifts.time_zone) || 'UTC',
+			quota: number(shifts.quota)
+		}
 	};
 }
 
 export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	const token = requireToken(locals, url);
-	const { department } = await parent();
+	const { department, shifts } = await parent();
 	if (!department.permissions.includes('settings.manage')) {
 		error(403, "You cannot change this department's settings.");
 	}
 
+	const linked = Boolean(department.guildId);
+	const [roles, channels] = linked
+		? await Promise.all([
+				getDepartmentRoles(token, department.id),
+				getDepartmentChannels(token, department.id)
+			])
+		: [[], []];
+
 	return {
-		roles: department.guildId ? await getDepartmentRoles(token, department.id) : [],
+		roles,
+		channels,
 		settings: {
 			details: {
 				name: department.name,
@@ -68,7 +110,8 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 				team: department.team
 			},
 			ranks: department.ranks,
-			access_roles: department.accessRoles
+			access_roles: department.accessRoles,
+			shifts
 		} satisfies DepartmentSettings
 	};
 };

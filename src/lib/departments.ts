@@ -72,3 +72,93 @@ export function initials(name: string): string {
 			.join('') || '?'
 	);
 }
+
+export interface ShiftType {
+	id: string;
+	name: string;
+	role_id: string;
+	allowed_role_ids: string[];
+}
+
+export interface ShiftSettings {
+	log_channel: string;
+	on_duty_role: string;
+	types: ShiftType[];
+	week_day: number;
+	week_hour: number;
+	time_zone: string;
+	quota: number;
+}
+
+export interface DepartmentShift {
+	id: string;
+	user_id: string;
+	type_id: string;
+	type_name: string;
+	callsign: string;
+	started_at: number;
+	ended_at: number;
+	on_break: boolean;
+	break_seconds: number;
+	seconds: number;
+	adjustment: boolean;
+	voided: boolean;
+	added_by: string;
+}
+
+export interface DutyState {
+	active: DepartmentShift | null;
+	week_seconds: number;
+	week_shifts: number;
+	quota: number;
+	week_start: number;
+	week_end: number;
+	types: { id: string; name: string }[];
+	needs_type: boolean;
+	callsign: string;
+	can_use: boolean;
+}
+
+export interface OnDuty extends DepartmentShift {
+	name: string;
+	avatar_url: string;
+	rank_name: string;
+}
+
+export interface WeekRow {
+	user_id: string;
+	name: string;
+	username: string;
+	avatar_url: string;
+	rank_name: string;
+	rank_index: number;
+	callsign: string;
+	seconds: number;
+	shifts: number;
+	met_quota: boolean;
+	on_duty: boolean;
+}
+
+export interface DepartmentMember {
+	user_id: string;
+	username: string;
+	name: string;
+	avatar_url: string;
+	in_server: boolean;
+	rank_id: string;
+	rank_name: string;
+	rank_index: number;
+	callsign: string;
+	requested: string;
+	requested_at: number;
+}
+
+export const weekdays = [
+	'Monday',
+	'Tuesday',
+	'Wednesday',
+	'Thursday',
+	'Friday',
+	'Saturday',
+	'Sunday'
+];
