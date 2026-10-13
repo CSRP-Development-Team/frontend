@@ -1,6 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
+import { isDepartmentsHost } from '$lib/departments';
+import { departmentsCookie, siteUrl } from '$lib/server/departments';
 import { desktopCookie, returnCookie, safeReturnTo, sessionCookie } from '$lib/server/session';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -40,6 +42,20 @@ async function verify(token: string, ip: string): Promise<boolean> {
 export const load: PageServerLoad = async ({ cookies, locals, url }) => {
 	const returnTo = safeReturnTo(url.searchParams.get('returnTo'));
 	const desktop = url.searchParams.get('desktop') === '1';
+	const departments = url.searchParams.get('departments') === '1';
+
+	if (isDepartmentsHost(url.hostname)) {
+		const back = safeReturnTo(url.searchParams.get('returnTo') || '/');
+		redirect(303, `${siteUrl()}/login?departments=1&returnTo=${encodeURIComponent(back)}`);
+	}
+
+	if (departments)
+		cookies.set(departmentsCookie, returnTo, {
+			path: '/',
+			httpOnly: true,
+			sameSite: 'lax',
+			maxAge: 600
+		});
 
 	if (desktop)
 		cookies.set(desktopCookie, '1', {
@@ -51,7 +67,8 @@ export const load: PageServerLoad = async ({ cookies, locals, url }) => {
 
 	if (await locals.session) {
 		const token = cookies.get(sessionCookie);
-		if (desktop && token) redirect(303, `/auth?token=${encodeURIComponent(token)}`);
+		if ((desktop || departments) && token)
+			redirect(303, `/auth?token=${encodeURIComponent(token)}`);
 		redirect(303, returnTo);
 	}
 

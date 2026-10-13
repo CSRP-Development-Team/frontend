@@ -12,21 +12,24 @@
 		action = '?/save',
 		label = 'You have unsaved changes',
 		blocked = false,
-		blockedLabel = 'Finish the highlighted step first'
+		blockedLabel = 'Finish the highlighted step first',
+		guild = true
 	}: {
 		form: Editable<unknown>;
 		action?: string;
 		label?: string;
 		blocked?: boolean;
 		blockedLabel?: string;
+		guild?: boolean;
 	} = $props();
 
 	let saving = $state(false);
 	let leaving = $state<URL | null>(null);
 
-	const held = $derived(blocked || guildData.locked);
+	const locked = $derived(guild && guildData.locked);
+	const held = $derived(blocked || locked);
 	const heldLabel = $derived(
-		guildData.locked && !blocked ? 'Checking your access to this server' : blockedLabel
+		locked && !blocked ? 'Checking your access to this server' : blockedLabel
 	);
 
 	function depart() {

@@ -25,7 +25,9 @@
 	let beta = $state<BetaNotice>();
 
 	const appPage = $derived(/\/guilds\/?$/.test(page.url.pathname));
-	const bare = $derived(/\/offline\/?$/.test(page.url.pathname));
+	const bare = $derived(
+		/\/offline\/?$/.test(page.url.pathname) || !!page.route.id?.startsWith('/departments')
+	);
 
 	const notices: Record<string, (value: string) => void> = {
 		login: () => {

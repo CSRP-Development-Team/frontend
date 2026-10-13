@@ -28,6 +28,11 @@ CSRP Moderation's SvelteKit 5 rewrite (v4). The git repo root is `erm-frontend/`
   authenticated Discord id with it so the API's `/login` can tell a real dashboard request from a forged one. Must match
   the API's `VERIFY_SECRET`; without it the settings Link button reports that linking is unavailable.
 - `VERIFY_URL` — base URL of that API. Optional, defaults to `https://robloxverify.officialcaliforniastateroleplay.com`.
+- `DEPARTMENTS_URL` — public origin of the department site, optional, defaults to
+  `https://departments.officialcaliforniastateroleplay.com`. Any host starting with `departments.` is rerouted to
+  `/departments` routes by `src/hooks.ts`. Sign-in there hands off from the main site, whose origin is `SITE_URL`
+  (optional, defaults to `https://staff-moderation.officialcaliforniastateroleplay.com`), because the session cookie is
+  host-only.
 - `TURNSTILE_SECRET_KEY` + `PUBLIC_TURNSTILE_SITE_KEY` (login captcha), optional `BODY_SIZE_LIMIT`, `UMAMI_SCRIPT_URL`/`UMAMI_WEBSITE_ID` (`%analytics%` placeholder replaced in `hooks.server.ts`).
 
 ## Architecture

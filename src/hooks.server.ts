@@ -1,6 +1,7 @@
 import { redirect, type Handle } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
 import { env } from '$env/dynamic/private';
+import { isDepartmentsHost } from '$lib/departments';
 import {
 	clearSessionCookie,
 	isRevoked,
@@ -143,7 +144,9 @@ const handleGuard: Handle = async ({ event, resolve }) => {
 	if (
 		event.locals.token &&
 		event.url.pathname === '/login' &&
-		event.url.searchParams.get('desktop') !== '1'
+		event.url.searchParams.get('desktop') !== '1' &&
+		event.url.searchParams.get('departments') !== '1' &&
+		!isDepartmentsHost(event.url.hostname)
 	) {
 		if (await event.locals.session) {
 			redirect(303, safeReturnTo(event.url.searchParams.get('returnTo')));

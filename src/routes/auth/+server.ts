@@ -1,4 +1,6 @@
 import { redirect } from '@sveltejs/kit';
+import { isDepartmentsHost } from '$lib/departments';
+import { departmentsCookie, departmentsUrl } from '$lib/server/departments';
 import {
 	clearSessionCookie,
 	desktopCookie,
@@ -78,7 +80,10 @@ function withNotice(path: string, origin: string): string {
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
 	const token = url.searchParams.get('token') ?? '';
-	const returnTo = safeReturnTo(cookies.get(returnCookie));
+	const departments = isDepartmentsHost(url.hostname);
+	const returnTo = safeReturnTo(
+		departments ? url.searchParams.get('returnTo') || '/' : cookies.get(returnCookie)
+	);
 	cookies.delete(returnCookie, { path: '/' });
 
 	if (!token) redirect(303, '/?error=login');
@@ -90,6 +95,9 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		return handoff(token);
 	}
 
+	const handoffTo = departments ? '' : (cookies.get(departmentsCookie) ?? '');
+	if (handoffTo) cookies.delete(departmentsCookie, { path: '/' });
+
 	clearSessionCookie(cookies, url);
 	cookies.set(sessionCookie, token, {
 		path: '/',
@@ -98,5 +106,12 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		maxAge: sessionMaxAge
 	});
 
-	redirect(303, withNotice(returnTo, url.origin));
+	if (handoffTo) {
+		const target = new URL('/auth', departmentsUrl());
+		target.searchParams.set('token', token);
+		target.searchParams.set('returnTo', safeReturnTo(handoffTo));
+		redirect(303, target.toString());
+	}
+
+	redirect(303, departments ? returnTo : withNotice(returnTo, url.origin));
 };

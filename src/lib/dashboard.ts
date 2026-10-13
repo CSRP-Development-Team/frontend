@@ -1,5 +1,6 @@
 import AlarmClock from '@lucide/svelte/icons/alarm-clock';
 import BellOff from '@lucide/svelte/icons/bell-off';
+import Building2 from '@lucide/svelte/icons/building-2';
 import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 import CalendarRange from '@lucide/svelte/icons/calendar-range';
 import ClipboardList from '@lucide/svelte/icons/clipboard-list';
@@ -108,6 +109,14 @@ export const dashboardPages: DashboardPage[] = [
 			'clear shifts',
 			'reset shifts'
 		]
+	},
+	{
+		slug: 'departments',
+		icon: Building2,
+		label: 'Departments',
+		group: 'Staff',
+		description: 'Departments with their own Discord server, ranks and dashboard.',
+		keywords: ['department', 'departments', 'lapd', 'sheriff', 'fire', 'dot', 'ranks', 'division']
 	},
 	{
 		slug: 'loa',
