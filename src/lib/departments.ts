@@ -135,6 +135,9 @@ export interface WeekRow {
 	callsign: string;
 	seconds: number;
 	shifts: number;
+	hosted: number;
+	can_host: boolean;
+	attended: number;
 	met_quota: boolean;
 	on_duty: boolean;
 }
@@ -220,3 +223,47 @@ export interface DepartmentRecord {
 }
 
 export const recordManagers = ['promotions.manage', 'infractions.manage', 'appeals.manage'];
+
+export interface DeploymentSettings {
+	channel: string;
+	ping_role: string;
+	log_channel: string;
+	title: string;
+	message: string;
+	image_url: string;
+	host_quota: number;
+	attend_quota: number;
+	request_channel: string;
+	request_ping_role: string;
+	request_cooldown: number;
+}
+
+export interface DeploymentPerson {
+	user_id: string;
+	name: string;
+	avatar_url: string;
+	callsign: string;
+}
+
+export interface DepartmentDeployment {
+	id: string;
+	number: number;
+	host_id: string;
+	host: DeploymentPerson;
+	started_at: number;
+	ended_at: number;
+	ended_by: string;
+	attendees: (DeploymentPerson & { at: number })[];
+	excluded: boolean;
+	excluded_by: string;
+	channel_id: string;
+	message_id: string;
+}
+
+export interface DeploymentCounts {
+	user_id: string;
+	hosted: number;
+	attended: number;
+	host_quota: number;
+	attend_quota: number;
+}

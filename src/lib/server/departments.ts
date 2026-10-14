@@ -2,11 +2,14 @@ import { env } from '$env/dynamic/private';
 import type {
 	Department,
 	DepartmentAccessRole,
+	DepartmentDeployment,
 	DepartmentDetails,
 	DepartmentMember,
 	DepartmentRecord,
 	DepartmentRank,
 	DepartmentShift,
+	DeploymentCounts,
+	DeploymentSettings,
 	DutyState,
 	LinkableServer,
 	OnDuty,
@@ -42,6 +45,7 @@ export interface DepartmentOverview {
 	teams: string[];
 	shifts: ShiftSettings;
 	records: RecordSettings;
+	deployments: DeploymentSettings;
 }
 
 export interface DepartmentChannel {
@@ -222,7 +226,8 @@ export async function getOverview(
 			catalog: catalog(reply.body.catalog),
 			teams: strings(reply.body.teams),
 			shifts: reply.body.shifts as ShiftSettings,
-			records: reply.body.records as RecordSettings
+			records: reply.body.records as RecordSettings,
+			deployments: reply.body.deployments as DeploymentSettings
 		},
 		message: ''
 	};
@@ -250,6 +255,7 @@ export async function saveDepartmentSettings(
 		details: DepartmentDetails;
 		shifts: ShiftSettings;
 		records: RecordSettings;
+		deployments: DeploymentSettings;
 	}
 ): Promise<string | null> {
 	const reply = await call(token, `/Departments/${departmentId}/Settings`, {
@@ -299,7 +305,14 @@ export async function getWeek(
 	token: string,
 	departmentId: string,
 	offset: number
-): Promise<{ weekStart: number; weekEnd: number; quota: number; rows: WeekRow[] } | null> {
+): Promise<{
+	weekStart: number;
+	weekEnd: number;
+	quota: number;
+	hostQuota: number;
+	attendQuota: number;
+	rows: WeekRow[];
+} | null> {
 	const reply = await call(token, `/Departments/${departmentId}/Week?offset=${offset}`, {}, 20_000);
 	if (reply?.status !== 200) return null;
 
@@ -307,6 +320,8 @@ export async function getWeek(
 		weekStart: Number(reply.body.week_start) || 0,
 		weekEnd: Number(reply.body.week_end) || 0,
 		quota: Number(reply.body.quota) || 0,
+		hostQuota: Number(reply.body.host_quota) || 0,
+		attendQuota: Number(reply.body.attend_quota) || 0,
 		rows: list(reply.body.rows) as unknown as WeekRow[]
 	};
 }
@@ -468,4 +483,45 @@ export async function getRecords(
 		records: list(reply.body.records) as unknown as DepartmentRecord[],
 		appeals: list(reply.body.appeals) as unknown as DepartmentRecord[]
 	};
+}
+
+export interface DeploymentOverview {
+	active: DepartmentDeployment | null;
+	history: DepartmentDeployment[];
+	me: DeploymentCounts;
+	requestReady: number;
+}
+
+export async function getDeployments(
+	token: string,
+	departmentId: string,
+	before = 0
+): Promise<DeploymentOverview | null> {
+	const reply = await call(
+		token,
+		`/Departments/${departmentId}/Deployments${before ? `?before=${before}` : ''}`,
+		{},
+		20_000
+	);
+	if (reply?.status !== 200) return null;
+
+	return {
+		active: (reply.body.active as DepartmentDeployment | null) ?? null,
+		history: list(reply.body.history) as unknown as DepartmentDeployment[],
+		me: reply.body.me as DeploymentCounts,
+		requestReady: Number(reply.body.request_ready) || 0
+	};
+}
+
+export async function deploymentAction(
+	token: string,
+	departmentId: string,
+	action: 'start' | 'end' | 'attend' | 'request' | 'exclude' | 'include' | 'remove',
+	body: { deployment_id?: string; user_id?: string } = {}
+): Promise<string | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Deployments/${action}`, {
+		method: 'POST',
+		body: JSON.stringify(body)
+	});
+	return reply?.status === 200 ? null : reason(reply, 'That did not work, try again shortly.');
 }

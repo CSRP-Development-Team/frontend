@@ -3,6 +3,7 @@ import type {
 	DepartmentAccessRole,
 	DepartmentDetails,
 	DepartmentRank,
+	DeploymentSettings,
 	RecordSettings,
 	ShiftSettings
 } from '$lib/departments';
@@ -22,6 +23,7 @@ export interface DepartmentSettings {
 	access_roles: DepartmentAccessRole[];
 	shifts: ShiftSettings;
 	records: RecordSettings;
+	deployments: DeploymentSettings;
 }
 
 function number(value: unknown): number {
@@ -53,6 +55,10 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 	const records =
 		input.records && typeof input.records === 'object'
 			? (input.records as Record<string, unknown>)
+			: {};
+	const deployments =
+		input.deployments && typeof input.deployments === 'object'
+			? (input.deployments as Record<string, unknown>)
 			: {};
 
 	return {
@@ -98,13 +104,26 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 				remove_roles: strings(entry.remove_roles),
 				strip_ranks: entry.strip_ranks === true
 			}))
+		},
+		deployments: {
+			channel: string(deployments.channel),
+			ping_role: string(deployments.ping_role),
+			log_channel: string(deployments.log_channel),
+			title: string(deployments.title),
+			message: string(deployments.message),
+			image_url: string(deployments.image_url),
+			host_quota: number(deployments.host_quota),
+			attend_quota: number(deployments.attend_quota),
+			request_channel: string(deployments.request_channel),
+			request_ping_role: string(deployments.request_ping_role),
+			request_cooldown: number(deployments.request_cooldown)
 		}
 	};
 }
 
 export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	const token = requireToken(locals, url);
-	const { department, shifts, records } = await parent();
+	const { department, shifts, records, deployments } = await parent();
 	if (!department.permissions.includes('settings.manage')) {
 		error(403, "You cannot change this department's settings.");
 	}
@@ -130,7 +149,8 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 			ranks: department.ranks,
 			access_roles: department.accessRoles,
 			shifts,
-			records
+			records,
+			deployments
 		} satisfies DepartmentSettings
 	};
 };

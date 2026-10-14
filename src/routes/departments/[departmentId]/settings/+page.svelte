@@ -484,6 +484,170 @@
 				{/if}
 			</div>
 		</Card>
+
+		<Card
+			title="Deployments"
+			description="Hosts start one from the Deployments tab or /department deploy. Members press Attending on the announcement."
+		>
+			<div class="grid gap-5 px-6 py-5 sm:grid-cols-2">
+				<div>
+					<span class="text-sm text-muted">Announcement channel</span>
+					<div class="mt-2">
+						<Select
+							options={channelOptions}
+							bind:value={form.value.deployments.channel}
+							placeholder="Pick a channel"
+							clearable
+							label="Announcement channel"
+						/>
+					</div>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Role to ping</span>
+					<div class="mt-2">
+						<RoleSelect
+							roles={data.roles}
+							selected={form.value.deployments.ping_role ? [form.value.deployments.ping_role] : []}
+							onchange={(selected) => (form.value.deployments.ping_role = selected[0] ?? '')}
+							single
+							placeholder="No ping"
+							label="Deployment ping role"
+						/>
+					</div>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Deployment log channel</span>
+					<div class="mt-2">
+						<Select
+							options={channelOptions}
+							bind:value={form.value.deployments.log_channel}
+							placeholder="No deployment log"
+							clearable
+							label="Deployment log channel"
+						/>
+					</div>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Image</span>
+					<div class="mt-2">
+						<Input
+							bind:value={form.value.deployments.image_url}
+							maxlength={500}
+							placeholder="https://"
+							label="Announcement image link"
+						/>
+					</div>
+				</div>
+				<div class="sm:col-span-2">
+					<span class="text-sm text-muted">Title</span>
+					<div class="mt-2">
+						<Input
+							bind:value={form.value.deployments.title}
+							maxlength={200}
+							placeholder={'{department} Deployment'}
+							label="Announcement title"
+						/>
+					</div>
+				</div>
+				<div class="sm:col-span-2">
+					<span class="text-sm text-muted">Message</span>
+					<div class="mt-2">
+						<Input
+							bind:value={form.value.deployments.message}
+							rows={3}
+							maxlength={2000}
+							placeholder={'{host} is hosting a deployment. Press Attending if you are joining.'}
+							label="Announcement message"
+						/>
+					</div>
+					<p class="mt-1 text-xs text-muted">
+						{'{host}'} is the host and {'{department}'} the department's name.
+					</p>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Weekly hosting quota</span>
+					<div class="mt-2">
+						<Input
+							type="number"
+							bind:value={form.value.deployments.host_quota}
+							min={0}
+							max={50}
+							suffix="hosted"
+							label="Weekly hosting quota"
+						/>
+					</div>
+					<p class="mt-1 text-xs text-muted">Only for members who can host. 0 for none.</p>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Weekly attendance quota</span>
+					<div class="mt-2">
+						<Input
+							type="number"
+							bind:value={form.value.deployments.attend_quota}
+							min={0}
+							max={50}
+							suffix="attended"
+							label="Weekly attendance quota"
+						/>
+					</div>
+					<p class="mt-1 text-xs text-muted">0 for none.</p>
+				</div>
+			</div>
+
+			<div class="grid gap-5 border-t border-line px-6 py-5 sm:grid-cols-2">
+				<div class="sm:col-span-2">
+					<p class="text-sm font-medium">Requests</p>
+					<p class="text-xs text-muted">
+						Members with the "Ask for a deployment" permission can request one from the Deployments
+						tab or /department requestdeploy.
+					</p>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Request channel</span>
+					<div class="mt-2">
+						<Select
+							options={channelOptions}
+							bind:value={form.value.deployments.request_channel}
+							placeholder="The announcement channel"
+							clearable
+							label="Request channel"
+						/>
+					</div>
+					<p class="mt-1 text-xs text-muted">
+						The bot command only works in this channel when set.
+					</p>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Role to ping for requests</span>
+					<div class="mt-2">
+						<RoleSelect
+							roles={data.roles}
+							selected={form.value.deployments.request_ping_role
+								? [form.value.deployments.request_ping_role]
+								: []}
+							onchange={(selected) =>
+								(form.value.deployments.request_ping_role = selected[0] ?? '')}
+							single
+							placeholder="No ping"
+							label="Request ping role"
+						/>
+					</div>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Time between requests</span>
+					<div class="mt-2">
+						<Input
+							type="number"
+							bind:value={form.value.deployments.request_cooldown}
+							min={0}
+							max={1440}
+							suffix="minutes"
+							label="Time between requests"
+						/>
+					</div>
+				</div>
+			</div>
+		</Card>
 	{/if}
 </div>
 

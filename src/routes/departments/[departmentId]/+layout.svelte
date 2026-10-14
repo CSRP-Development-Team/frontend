@@ -13,6 +13,7 @@
 		[
 			{ path: '', label: 'Overview', show: true },
 			{ path: 'shifts', label: 'Shifts', show: true },
+			{ path: 'deployments', label: 'Deployments', show: true },
 			{ path: 'members', label: 'Members', show: true },
 			{
 				path: 'records',
