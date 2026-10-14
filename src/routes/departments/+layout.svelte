@@ -37,6 +37,19 @@
 	onkeydown={(event) => event.key === 'Escape' && (switching = false)}
 />
 
+<div class="border-b border-sky-400/20 bg-sky-400/10 px-4 py-2 text-center text-xs text-sky-100">
+	<span class="mr-1.5 rounded-md bg-sky-400/20 px-1.5 py-0.5 font-semibold text-sky-200">Beta</span>
+	Departments are new and in beta. Report bugs and request features at
+	<a
+		href="http://development.officialcaliforniastateroleplay.com/requests/features-bugs"
+		target="_blank"
+		rel="noopener noreferrer"
+		class="font-semibold text-white underline underline-offset-2 transition-opacity hover:opacity-80"
+	>
+		development.officialcaliforniastateroleplay.com
+	</a>.
+</div>
+
 <header class="sticky top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-xl">
 	<div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
 		<a href={home} class="flex shrink-0 items-center gap-2" aria-label="Departments">
