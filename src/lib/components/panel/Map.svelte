@@ -12,18 +12,30 @@
 		mapVersion,
 		teamColours
 	} from '$lib/maps';
-	import type { Panel } from '$lib/panelClient.svelte';
-	import type { MapPlayer } from '$lib/server/panel';
+	import type { LiveDepartment, MapPlayer, PlayerTag, Positions } from '$lib/server/panel';
 
 	let {
-		panel,
+		positions: all,
+		tags = {},
+		departments = [],
 		onselect
 	}: {
-		panel: Panel;
+		positions: Positions;
+		tags?: Record<string, PlayerTag>;
+		departments?: LiveDepartment[];
 		onselect: (player: MapPlayer, event: MouseEvent) => void;
 	} = $props();
 
-	const positions = $derived(panel.snapshot.positions);
+	let department = $state('');
+
+	const positions = $derived(
+		department
+			? {
+					...all,
+					players: all.players.filter((player) => tags[player.id]?.departmentId === department)
+				}
+			: all
+	);
 
 	let variant = $state(defaultMap.id);
 
@@ -137,6 +149,7 @@
 		if (offMap) {
 			return `${offMap} player${offMap === 1 ? '' : 's'} reported a position outside the map image.`;
 		}
+		if (department && positions.total) return 'Nobody from this department is in game right now.';
 		if (!positions.total) return 'Nobody is in the server right now.';
 
 		return `${positions.total} in game, but ER:LC sent no position for any of them.`;
@@ -158,6 +171,19 @@
 				<option value={entry.id} disabled={!entry.available}>{entry.label}</option>
 			{/each}
 		</select>
+
+		{#if departments.length}
+			<select
+				bind:value={department}
+				aria-label="Department"
+				class="rounded-lg border border-line bg-white/5 px-2 py-1 text-xs font-semibold"
+			>
+				<option value="">All players</option>
+				{#each departments as entry (entry.id)}
+					<option value={entry.id}>{entry.shortName}</option>
+				{/each}
+			</select>
+		{/if}
 
 		<span class="text-xs text-muted">
 			{placed.length} of {positions.total} placed
@@ -245,7 +271,9 @@
 									event.preventDefault();
 									choose(player, event);
 								}}
-								title="{player.name}{player.postal ? ` - postal ${player.postal}` : ''}"
+								title="{tags[player.id]?.callsign
+									? `${tags[player.id].callsign} `
+									: ''}{player.name}{player.postal ? ` - postal ${player.postal}` : ''}"
 								style="left: {point?.left ?? 0}%; top: {point?.top ??
 									0}%; background-color: {colour(player)}; width: {dotSize}px; height: {dotSize}px"
 								class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/60 shadow-sm shadow-black/50 {player.flagged

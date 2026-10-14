@@ -304,6 +304,7 @@ export interface Snapshot {
 	requests: StaffRequest[];
 	todo: Todo;
 	positions: Positions;
+	departments: DepartmentsLive;
 }
 
 const usernameTtl = 6 * 60 * 60_000;
@@ -615,6 +616,102 @@ export async function loadPositions(token: string, guildId: string): Promise<Pos
 	};
 }
 
+export interface PlayerTag {
+	departmentId: string;
+	shortName: string;
+	colour: string;
+	callsign: string;
+	rankName: string;
+	onDuty: boolean;
+	userId: string;
+}
+
+export interface DepartmentOnDuty {
+	userId: string;
+	name: string;
+	avatarUrl: string;
+	callsign: string;
+	rankName: string;
+	typeName: string;
+	startedAt: number;
+	onBreak: boolean;
+	breakSeconds: number;
+	player: { id: string; name: string; team: string } | null;
+}
+
+export interface LiveDepartment {
+	id: string;
+	name: string;
+	shortName: string;
+	colour: string;
+	team: string;
+	inGame: number;
+	onDuty: DepartmentOnDuty[];
+}
+
+export interface DepartmentsLive {
+	departments: LiveDepartment[];
+	players: Record<string, PlayerTag>;
+}
+
+export function readOnDuty(raw: Record<string, unknown>): DepartmentOnDuty {
+	const shift =
+		raw.shift && typeof raw.shift === 'object' ? (raw.shift as Record<string, unknown>) : {};
+	const player =
+		raw.player && typeof raw.player === 'object' ? (raw.player as Record<string, unknown>) : null;
+
+	return {
+		userId: text(raw.user_id),
+		name: text(raw.name, 'Unknown member'),
+		avatarUrl: text(raw.avatar_url),
+		callsign: text(raw.callsign),
+		rankName: text(raw.rank_name),
+		typeName: text(shift.type_name),
+		startedAt: num(shift.started_at),
+		onBreak: shift.on_break === true,
+		breakSeconds: num(shift.break_seconds),
+		player: player
+			? { id: text(player.id), name: text(player.name), team: text(player.team) }
+			: null
+	};
+}
+
+export async function loadDepartments(token: string, guildId: string): Promise<DepartmentsLive> {
+	const reply = await call(token, `/${guildId}/GetDepartmentsLive`, {}, 20_000);
+	if (!reply || reply.status !== 200) return { departments: [], players: {} };
+
+	const tags =
+		reply.body.players && typeof reply.body.players === 'object'
+			? (reply.body.players as Record<string, Record<string, unknown>>)
+			: {};
+
+	return {
+		departments: list(reply.body.departments).map((raw) => ({
+			id: text(raw.id),
+			name: text(raw.name),
+			shortName: text(raw.short_name) || text(raw.name),
+			colour: text(raw.colour, '#94a3b8'),
+			team: text(raw.team),
+			inGame: num(raw.in_game),
+			onDuty: list(raw.on_duty).map(readOnDuty)
+		})),
+		players: Object.fromEntries(
+			Object.entries(tags).map(([id, raw]) => [
+				id,
+				{
+					departmentId: text(raw.department_id),
+					shortName: text(raw.short_name),
+					colour: text(raw.colour, '#94a3b8'),
+					callsign: text(raw.callsign),
+					rankName: text(raw.rank_name),
+					onDuty: raw.on_duty === true,
+					userId: text(raw.user_id)
+				}
+			])
+		)
+	};
+}
+
 export async function getSnapshot(
 	token: string,
 	guildId: string,
@@ -622,18 +719,29 @@ export async function getSnapshot(
 ): Promise<Snapshot> {
 	if (!logCache.stale(guildId)?.length) await refreshLogs(token, guildId).catch(() => null);
 
-	const [server, shifts, myShift, myHistory, moderations, priorities, requests, todo, positions] =
-		await Promise.all([
-			loadServer(token, guildId),
-			loadShifts(token, guildId),
-			loadMyShift(token, guildId),
-			loadMyHistory(token, guildId, discordId),
-			loadModerations(token, guildId),
-			loadPriorities(token, guildId),
-			loadRequests(token, guildId),
-			loadTodo(token, guildId),
-			loadPositions(token, guildId)
-		]);
+	const [
+		server,
+		shifts,
+		myShift,
+		myHistory,
+		moderations,
+		priorities,
+		requests,
+		todo,
+		positions,
+		departments
+	] = await Promise.all([
+		loadServer(token, guildId),
+		loadShifts(token, guildId),
+		loadMyShift(token, guildId),
+		loadMyHistory(token, guildId, discordId),
+		loadModerations(token, guildId),
+		loadPriorities(token, guildId),
+		loadRequests(token, guildId),
+		loadTodo(token, guildId),
+		loadPositions(token, guildId),
+		loadDepartments(token, guildId)
+	]);
 
 	return {
 		server,
@@ -646,7 +754,8 @@ export async function getSnapshot(
 		priorities,
 		requests,
 		todo,
-		positions
+		positions,
+		departments
 	};
 }
 

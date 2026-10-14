@@ -4,6 +4,7 @@ import {
 	cachedLogs,
 	loadModerations,
 	loadMyHistory,
+	loadDepartments,
 	loadMyShift,
 	loadPriorities,
 	loadRequests,
@@ -23,6 +24,7 @@ export const sections = [
 	'requests',
 	'todo',
 	'positions',
+	'departments',
 	'mine',
 	'status',
 	'announcement'
@@ -61,6 +63,7 @@ const restInterval = 60_000;
 // Countdowns run in the browser, but a missed frame must not outlive a deadline.
 const todoInterval = 20_000;
 const positionInterval = 5_000;
+const departmentInterval = 20_000;
 const retryFloor = 5_000;
 const retryCeiling = 60_000;
 
@@ -72,7 +75,8 @@ const shared: Section[] = [
 	'priorities',
 	'requests',
 	'todo',
-	'positions'
+	'positions',
+	'departments'
 ];
 
 const triggers: Record<string, Section[]> = {
@@ -121,6 +125,7 @@ async function build(guild: Guild, guildId: string, section: Section): Promise<u
 	if (section === 'priorities') return loadPriorities(key, guildId);
 	if (section === 'todo') return loadTodo(key, guildId);
 	if (section === 'positions') return loadPositions(key, guildId);
+	if (section === 'departments') return loadDepartments(key, guildId);
 
 	return loadRequests(key, guildId);
 }
@@ -282,6 +287,10 @@ function start(guild: Guild, guildId: string) {
 		setInterval(
 			() => void refresh(guild, guildId, 'positions').catch(() => null),
 			positionInterval
+		),
+		setInterval(
+			() => void refresh(guild, guildId, 'departments').catch(() => null),
+			departmentInterval
 		),
 		setInterval(() => {
 			for (const section of ['shifts', 'moderations', 'priorities', 'requests'] as Section[]) {

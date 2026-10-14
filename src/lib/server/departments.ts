@@ -18,6 +18,8 @@ import type {
 	WeekRow
 } from '../departments';
 import type { Role } from './discord';
+import type { LiveStatus } from './overview';
+import { readOnDuty, type DepartmentOnDuty } from './panel';
 import { call, type Reply } from './panel';
 
 const departmentsFallback = 'https://departments.officialcaliforniastateroleplay.com';
@@ -524,4 +526,66 @@ export async function deploymentAction(
 		body: JSON.stringify(body)
 	});
 	return reply?.status === 200 ? null : reason(reply, 'That did not work, try again shortly.');
+}
+
+export interface LiveRow {
+	id: string;
+	name: string;
+	team: string;
+	permission: string;
+	callsign: string;
+	wantedStars: number;
+	placed: boolean;
+	x: number;
+	z: number;
+	postal: string;
+	street: string;
+	member: DepartmentOnDuty | null;
+}
+
+export interface DepartmentLive {
+	team: string;
+	players: LiveRow[];
+	onDuty: DepartmentOnDuty[];
+	total: number;
+	status: LiveStatus;
+	message: string;
+}
+
+export async function getLive(token: string, departmentId: string): Promise<DepartmentLive | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Live`, {}, 20_000);
+	if (reply?.status !== 200) return null;
+
+	const code = Number(reply.body.status) || 200;
+	return {
+		team: string(reply.body.team),
+		players: list(reply.body.players).map((raw) => ({
+			id: string(raw.id),
+			name: string(raw.name) || 'Unknown',
+			team: string(raw.team) || 'Civilian',
+			permission: string(raw.permission) || 'Normal',
+			callsign: string(raw.callsign),
+			wantedStars: Number(raw.wanted_stars) || 0,
+			placed: raw.placed === true,
+			x: Number(raw.x) || 0,
+			z: Number(raw.z) || 0,
+			postal: string(raw.postal),
+			street: string(raw.street),
+			member:
+				raw.member && typeof raw.member === 'object'
+					? readOnDuty(raw.member as Record<string, unknown>)
+					: null
+		})),
+		onDuty: list(reply.body.on_duty).map(readOnDuty),
+		total: Number(reply.body.total) || 0,
+		status:
+			code === 200
+				? 'ok'
+				: code === 422
+					? 'offline'
+					: code === 400
+						? 'unconfigured'
+						: 'unavailable',
+		message: string(reply.body.message)
+	};
 }

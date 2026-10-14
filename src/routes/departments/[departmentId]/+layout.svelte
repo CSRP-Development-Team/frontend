@@ -14,6 +14,7 @@
 			{ path: '', label: 'Overview', show: true },
 			{ path: 'shifts', label: 'Shifts', show: true },
 			{ path: 'deployments', label: 'Deployments', show: true },
+			{ path: 'live', label: 'Live', show: department.permissions.includes('live.view') },
 			{ path: 'members', label: 'Members', show: true },
 			{
 				path: 'records',

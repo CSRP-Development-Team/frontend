@@ -4,6 +4,7 @@ import { pushAlert } from './panel';
 import { toast } from './toast.svelte';
 import { playTone } from './tones';
 import type {
+	DepartmentsLive,
 	LogEntry,
 	LogKind,
 	Moderation,
@@ -27,6 +28,7 @@ export const streamSections = [
 	'requests',
 	'todo',
 	'positions',
+	'departments',
 	'mine',
 	'status',
 	'announcement'
@@ -85,7 +87,8 @@ export function blankSnapshot(): Snapshot {
 			scanning: false,
 			status: 'unavailable',
 			message: ''
-		}
+		},
+		departments: { departments: [], players: {} }
 	};
 }
 
@@ -244,6 +247,8 @@ export class Panel {
 			}
 		} else if (section === 'positions') {
 			this.snapshot.positions = data as Positions;
+		} else if (section === 'departments') {
+			this.snapshot.departments = data as DepartmentsLive;
 		} else if (section === 'logs') {
 			const logs = data as { entries: LogEntry[]; issues: LogKind[] };
 			this.snapshot.logs = logs.entries;

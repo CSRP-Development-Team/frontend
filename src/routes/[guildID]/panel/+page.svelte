@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Bell from '@lucide/svelte/icons/bell';
+	import Building2 from '@lucide/svelte/icons/building-2';
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import Car from '@lucide/svelte/icons/car';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -23,6 +24,7 @@
 	import { resolve } from '$app/paths';
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import { intents } from '$lib/intents.svelte';
+	import DepartmentsOnline from '$lib/components/panel/DepartmentsOnline.svelte';
 	import Dock from '$lib/components/panel/Dock.svelte';
 	import ServerOfflineNotice from '$lib/components/panel/ServerOfflineNotice.svelte';
 	import Logs from '$lib/components/panel/Logs.svelte';
@@ -105,12 +107,15 @@
 	});
 	let floor = $state(0);
 
-	const tabs = [
+	const tabs = $derived([
 		{ id: 'duty', label: 'Staff Online', icon: Users },
+		...(panel.snapshot.departments.departments.length
+			? [{ id: 'departments', label: 'Departments Online', icon: Building2 }]
+			: []),
 		{ id: 'players', label: 'Player Panel', icon: UserCog },
 		{ id: 'vehicles', label: 'Vehicles', icon: Car },
 		{ id: 'punishments', label: 'Punishments', icon: Gavel }
-	];
+	]);
 
 	let tab = $state('punishments');
 	let quiet = $derived(tonesMuted());
@@ -132,6 +137,13 @@
 		if (tab === 'players') return `${panel.snapshot.server.players.length} in game`;
 		if (tab === 'vehicles') return `${panel.snapshot.server.vehicles.length} spawned`;
 		if (tab === 'punishments') return '';
+		if (tab === 'departments') {
+			const count = panel.snapshot.departments.departments.reduce(
+				(total, department) => total + department.onDuty.length,
+				0
+			);
+			return `${count} on duty`;
+		}
 
 		return `${panel.snapshot.shifts.length} on duty`;
 	});
@@ -552,6 +564,8 @@
 
 			{#if tab === 'duty'}
 				<OnDuty {panel} {now} />
+			{:else if tab === 'departments'}
+				<DepartmentsOnline {panel} {now} />
 			{:else if tab === 'players'}
 				<Players {panel} />
 			{:else if tab === 'vehicles'}
@@ -591,7 +605,9 @@
 			loading={!panel.ready}
 		>
 			<MapPane
-				{panel}
+				positions={panel.snapshot.positions}
+				tags={panel.snapshot.departments.players}
+				departments={panel.snapshot.departments.departments}
 				onselect={(player, event) => (playerMenu = { x: event.clientX, y: event.clientY, player })}
 			/>
 		</Pane>

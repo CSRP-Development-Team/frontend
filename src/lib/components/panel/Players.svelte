@@ -121,6 +121,8 @@
 		return id ? panel.snapshot.moderations.filter((entry) => entry.userId === id) : [];
 	});
 
+	const tags = $derived(panel.snapshot.departments.players);
+
 	const teamOptions = $derived([
 		{ value: '', label: 'All teams' },
 		...teamNames
@@ -128,8 +130,20 @@
 				value: name,
 				label: `${name} (${players.filter((player) => player.team === name).length})`
 			}))
-			.filter((option) => !option.label.endsWith('(0)'))
+			.filter((option) => !option.label.endsWith('(0)')),
+		...panel.snapshot.departments.departments.map((department) => ({
+			value: `department:${department.id}`,
+			label: `${department.shortName} (${players.filter((player) => tags[player.id]?.departmentId === department.id).length})`
+		}))
 	]);
+
+	function inChoice(player: { id: string; team: string }): boolean {
+		if (!team) return true;
+		if (team.startsWith('department:')) {
+			return tags[player.id]?.departmentId === team.slice('department:'.length);
+		}
+		return player.team === team;
+	}
 
 	const roster = $derived.by(() => {
 		const term = query.trim().toLowerCase();
@@ -137,10 +151,11 @@
 		return players
 			.filter(
 				(player) =>
-					(!team || player.team === team) &&
+					inChoice(player) &&
 					(!term ||
 						player.name.toLowerCase().includes(term) ||
-						player.team.toLowerCase().includes(term))
+						player.team.toLowerCase().includes(term) ||
+						(tags[player.id]?.callsign ?? '').toLowerCase().includes(term))
 			)
 			.toSorted(
 				(a, b) =>
@@ -254,6 +269,24 @@
 			</Tooltip>
 
 			<span class="min-w-0 flex-1 truncate text-sm font-medium">{player.name}</span>
+
+			{#if tags[player.id]}
+				{@const tag = tags[player.id]}
+				<Tooltip
+					text={[tag.rankName, tag.onDuty ? 'On a department shift' : 'Off duty']
+						.filter(Boolean)
+						.join(' · ')}
+				>
+					<span
+						style="background-color: {tag.colour}20; color: {tag.colour}"
+						class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {tag.onDuty
+							? ''
+							: 'opacity-60'}"
+					>
+						{tag.shortName}{tag.callsign ? ` ${tag.callsign}` : ''}
+					</span>
+				</Tooltip>
+			{/if}
 
 			{#if outside.has(player.name)}
 				<span

@@ -21,6 +21,8 @@
 		close: () => void;
 	} = $props();
 
+	const tag = $derived(panel.snapshot.departments.players[player.id]);
+
 	let profile = $state<RobloxProfile | null>(null);
 	let loading = $state(true);
 
@@ -138,6 +140,18 @@
 				{#if player.callsign}
 					<span class="rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] text-muted">
 						{player.callsign}
+					</span>
+				{/if}
+
+				{#if tag}
+					<span
+						style="background-color: {tag.colour}20; color: {tag.colour}"
+						class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold"
+						title={[tag.rankName, tag.onDuty ? 'On a department shift' : 'Off duty']
+							.filter(Boolean)
+							.join(' · ')}
+					>
+						{tag.shortName}{tag.callsign ? ` ${tag.callsign}` : ''}
 					</span>
 				{/if}
 
