@@ -3,6 +3,7 @@ import type {
 	DepartmentAccessRole,
 	DepartmentDetails,
 	DepartmentRank,
+	RecordSettings,
 	ShiftSettings
 } from '$lib/departments';
 import {
@@ -20,6 +21,7 @@ export interface DepartmentSettings {
 	ranks: DepartmentRank[];
 	access_roles: DepartmentAccessRole[];
 	shifts: ShiftSettings;
+	records: RecordSettings;
 }
 
 function number(value: unknown): number {
@@ -47,6 +49,10 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 	const shifts =
 		input.shifts && typeof input.shifts === 'object'
 			? (input.shifts as Record<string, unknown>)
+			: {};
+	const records =
+		input.records && typeof input.records === 'object'
+			? (input.records as Record<string, unknown>)
 			: {};
 
 	return {
@@ -80,13 +86,25 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 			week_hour: number(shifts.week_hour),
 			time_zone: string(shifts.time_zone) || 'UTC',
 			quota: number(shifts.quota)
+		},
+		records: {
+			promotion_channel: string(records.promotion_channel),
+			infraction_channel: string(records.infraction_channel),
+			dm_members: records.dm_members === true,
+			types: list(records.types).map((entry) => ({
+				id: string(entry.id),
+				name: string(entry.name),
+				add_roles: strings(entry.add_roles),
+				remove_roles: strings(entry.remove_roles),
+				strip_ranks: entry.strip_ranks === true
+			}))
 		}
 	};
 }
 
 export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	const token = requireToken(locals, url);
-	const { department, shifts } = await parent();
+	const { department, shifts, records } = await parent();
 	if (!department.permissions.includes('settings.manage')) {
 		error(403, "You cannot change this department's settings.");
 	}
@@ -111,7 +129,8 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 			},
 			ranks: department.ranks,
 			access_roles: department.accessRoles,
-			shifts
+			shifts,
+			records
 		} satisfies DepartmentSettings
 	};
 };

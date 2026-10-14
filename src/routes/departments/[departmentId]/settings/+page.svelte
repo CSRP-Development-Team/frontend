@@ -60,6 +60,13 @@
 		data.channels.map((channel) => ({ value: channel.id, label: channel.name, prefix: '#' }))
 	);
 
+	function addInfractionType() {
+		form.value.records.types = [
+			...form.value.records.types,
+			{ id: crypto.randomUUID(), name: '', add_roles: [], remove_roles: [], strip_ranks: false }
+		];
+	}
+
 	function addType() {
 		form.value.shifts.types = [
 			...form.value.shifts.types,
@@ -368,6 +375,109 @@
 								>
 									<Trash2 class="h-4 w-4" />
 								</button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+		</Card>
+
+		<Card
+			title="Promotions and infractions"
+			description="Members can only promote or infract those ranked below them, unless they are the department's owners."
+		>
+			<div class="grid gap-5 px-6 py-5 sm:grid-cols-2">
+				<div>
+					<span class="text-sm text-muted">Promotion log channel</span>
+					<div class="mt-2">
+						<Select
+							options={channelOptions}
+							bind:value={form.value.records.promotion_channel}
+							placeholder="No promotion log"
+							clearable
+							label="Promotion log channel"
+						/>
+					</div>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Infraction log channel</span>
+					<div class="mt-2">
+						<Select
+							options={channelOptions}
+							bind:value={form.value.records.infraction_channel}
+							placeholder="No infraction log"
+							clearable
+							label="Infraction log channel"
+						/>
+					</div>
+				</div>
+				<label class="flex cursor-pointer items-center gap-3 sm:col-span-2">
+					<Switch bind:checked={form.value.records.dm_members} label="DM members" />
+					<span class="text-sm text-muted">
+						DM members when they are promoted, demoted or infracted, and when an appeal is decided.
+					</span>
+				</label>
+			</div>
+
+			<div class="border-t border-line px-6 py-5">
+				<div class="flex items-center justify-between gap-3">
+					<div>
+						<p class="text-sm font-medium">Infraction types</p>
+						<p class="text-xs text-muted">
+							Revoking an infraction puts back the roles it removed and takes away the ones it gave.
+						</p>
+					</div>
+					<button
+						type="button"
+						onclick={addInfractionType}
+						class="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-white/5"
+					>
+						<Plus class="h-4 w-4" />
+						Add type
+					</button>
+				</div>
+
+				{#if form.value.records.types.length}
+					<ul class="mt-4 flex flex-col gap-3">
+						{#each form.value.records.types as entry (entry.id)}
+							<li class="rounded-lg border border-line bg-bg p-4">
+								<div class="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+									<Input
+										bind:value={entry.name}
+										maxlength={50}
+										placeholder="Strike"
+										label="Type name"
+									/>
+									<RoleSelect
+										roles={data.roles}
+										bind:selected={entry.add_roles}
+										placeholder="Gives no roles"
+										label="Roles it gives"
+									/>
+									<RoleSelect
+										roles={data.roles}
+										bind:selected={entry.remove_roles}
+										placeholder="Takes no roles"
+										label="Roles it takes"
+									/>
+									<button
+										type="button"
+										onclick={() =>
+											(form.value.records.types = form.value.records.types.filter(
+												(item) => item.id !== entry.id
+											))}
+										aria-label="Delete {entry.name || 'infraction type'}"
+										class="rounded-lg border border-line p-2 text-muted transition-colors hover:bg-red-500/10 hover:text-red-400"
+									>
+										<Trash2 class="h-4 w-4" />
+									</button>
+								</div>
+								<label class="mt-3 flex cursor-pointer items-center gap-3">
+									<Switch bind:checked={entry.strip_ranks} label="Take rank roles" />
+									<span class="text-sm text-muted">
+										Also take every rank role, for suspensions and terminations
+									</span>
+								</label>
 							</li>
 						{/each}
 					</ul>

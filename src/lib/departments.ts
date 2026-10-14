@@ -172,3 +172,51 @@ export function stopwatch(seconds: number): string {
 	if (minutes) return `${minutes}m ${total % 60}s`;
 	return `${total}s`;
 }
+
+export interface InfractionType {
+	id: string;
+	name: string;
+	add_roles: string[];
+	remove_roles: string[];
+	strip_ranks: boolean;
+}
+
+export interface RecordSettings {
+	promotion_channel: string;
+	infraction_channel: string;
+	dm_members: boolean;
+	types: InfractionType[];
+}
+
+export interface RecordAppeal {
+	reason: string;
+	at: number;
+	status: 'pending' | 'accepted' | 'denied';
+	decided_by: string;
+	decided_at: number;
+	decision_reason: string;
+}
+
+export interface DepartmentRecord {
+	id: string;
+	number: number;
+	user_id: string;
+	kind: 'promotion' | 'demotion' | 'infraction';
+	from_rank: string;
+	to_rank: string;
+	type_id: string;
+	type_name: string;
+	reason: string;
+	issued_by: string;
+	issued_at: number;
+	revoked: boolean;
+	revoked_by: string;
+	revoked_at: number;
+	revoke_reason: string;
+	appeal: RecordAppeal | null;
+	name: string;
+	avatar_url: string;
+	issued_by_name: string;
+}
+
+export const recordManagers = ['promotions.manage', 'infractions.manage', 'appeals.manage'];

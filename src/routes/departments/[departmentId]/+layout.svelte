@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import DepartmentBadge from '$lib/components/departments/DepartmentBadge.svelte';
-	import { departmentHref } from '$lib/departments';
+	import { departmentHref, recordManagers } from '$lib/departments';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
@@ -14,6 +14,11 @@
 			{ path: '', label: 'Overview', show: true },
 			{ path: 'shifts', label: 'Shifts', show: true },
 			{ path: 'members', label: 'Members', show: true },
+			{
+				path: 'records',
+				label: 'Records',
+				show: recordManagers.some((key) => department.permissions.includes(key))
+			},
 			{
 				path: 'settings',
 				label: 'Settings',

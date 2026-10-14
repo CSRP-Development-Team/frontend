@@ -4,7 +4,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import Modal from '$lib/components/Modal.svelte';
 	import Input from '$lib/components/settings/Input.svelte';
-	import type { DepartmentMember } from '$lib/departments';
+	import { page } from '$app/state';
+	import { departmentHref, recordManagers, type DepartmentMember } from '$lib/departments';
 	import { toast } from '$lib/toast.svelte';
 	import type { PageData } from './$types';
 
@@ -12,6 +13,7 @@
 
 	const department = $derived(data.department);
 	const canAssign = $derived(department.permissions.includes('callsigns.manage'));
+	const canRecords = $derived(recordManagers.some((key) => department.permissions.includes(key)));
 	const mine = $derived(data.members.find((member) => member.user_id === data.me));
 
 	let query = $state('');
@@ -114,6 +116,12 @@
 	</label>
 
 	{#if mine}
+		<a
+			href={departmentHref(page.url, `${department.id}/members/${mine.user_id}`)}
+			class="rounded-lg border border-line px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/5"
+		>
+			Your record
+		</a>
 		<button
 			type="button"
 			onclick={() => (requesting = { callsign: mine.requested })}
@@ -137,7 +145,16 @@
 				<li class="flex items-center gap-3 px-5 py-3">
 					<img src={member.avatar_url} alt="" class="h-8 w-8 shrink-0 rounded-full" />
 					<div class="min-w-0 flex-1">
-						<p class="truncate text-sm font-medium">{member.name}</p>
+						{#if canRecords || member.user_id === data.me}
+							<a
+								href={departmentHref(page.url, `${department.id}/members/${member.user_id}`)}
+								class="block truncate text-sm font-medium hover:underline"
+							>
+								{member.name}
+							</a>
+						{:else}
+							<p class="truncate text-sm font-medium">{member.name}</p>
+						{/if}
 						<p class="truncate text-xs text-muted">
 							{member.rank_name || 'No rank'} · @{member.username}
 						</p>

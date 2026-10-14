@@ -4,11 +4,13 @@ import type {
 	DepartmentAccessRole,
 	DepartmentDetails,
 	DepartmentMember,
+	DepartmentRecord,
 	DepartmentRank,
 	DepartmentShift,
 	DutyState,
 	LinkableServer,
 	OnDuty,
+	RecordSettings,
 	ShiftSettings,
 	WeekRow
 } from '../departments';
@@ -39,6 +41,7 @@ export interface DepartmentOverview {
 	catalog: Record<string, string>;
 	teams: string[];
 	shifts: ShiftSettings;
+	records: RecordSettings;
 }
 
 export interface DepartmentChannel {
@@ -218,7 +221,8 @@ export async function getOverview(
 			department,
 			catalog: catalog(reply.body.catalog),
 			teams: strings(reply.body.teams),
-			shifts: reply.body.shifts as ShiftSettings
+			shifts: reply.body.shifts as ShiftSettings,
+			records: reply.body.records as RecordSettings
 		},
 		message: ''
 	};
@@ -245,6 +249,7 @@ export async function saveDepartmentSettings(
 		access_roles: DepartmentAccessRole[];
 		details: DepartmentDetails;
 		shifts: ShiftSettings;
+		records: RecordSettings;
 	}
 ): Promise<string | null> {
 	const reply = await call(token, `/Departments/${departmentId}/Settings`, {
@@ -377,4 +382,90 @@ export async function requestCallsign(
 		body: JSON.stringify({ callsign })
 	});
 	return reply?.status === 200 ? null : reason(reply, 'Could not send that request.');
+}
+
+export interface MemberRecord {
+	member: DepartmentMember;
+	records: DepartmentRecord[];
+	ranks: { id: string; name: string }[];
+	types: { id: string; name: string }[];
+}
+
+export async function getMemberRecord(
+	token: string,
+	departmentId: string,
+	userId: string
+): Promise<{ status: number; record: MemberRecord | null; message: string }> {
+	const reply = await call(token, `/Departments/${departmentId}/Member/${userId}`, {}, 20_000);
+	if (reply?.status !== 200) {
+		return {
+			status: reply?.status ?? 502,
+			record: null,
+			message: reason(reply, 'That member is unavailable right now, try again shortly.')
+		};
+	}
+
+	return {
+		status: 200,
+		record: {
+			member: reply.body.member as DepartmentMember,
+			records: list(reply.body.records) as unknown as DepartmentRecord[],
+			ranks: list(reply.body.ranks).map((rank) => ({
+				id: string(rank.id),
+				name: string(rank.name)
+			})),
+			types: list(reply.body.types).map((entry) => ({
+				id: string(entry.id),
+				name: string(entry.name)
+			}))
+		},
+		message: ''
+	};
+}
+
+export async function memberAction(
+	token: string,
+	departmentId: string,
+	userId: string,
+	action: 'Rank' | 'Infract',
+	body: { rank_id?: string; type_id?: string; reason: string }
+): Promise<string | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Member/${userId}/${action}`, {
+		method: 'POST',
+		body: JSON.stringify(body)
+	});
+	return reply?.status === 200 ? null : reason(reply, 'That did not work, try again shortly.');
+}
+
+export async function recordAction(
+	token: string,
+	departmentId: string,
+	recordId: string,
+	action: 'revoke' | 'appeal' | 'decide',
+	body: { reason: string; accept?: boolean }
+): Promise<string | null> {
+	const reply = await call(token, `/Departments/${departmentId}/Records/${recordId}/${action}`, {
+		method: 'POST',
+		body: JSON.stringify(body)
+	});
+	return reply?.status === 200 ? null : reason(reply, 'That did not work, try again shortly.');
+}
+
+export async function getRecords(
+	token: string,
+	departmentId: string,
+	before = 0
+): Promise<{ records: DepartmentRecord[]; appeals: DepartmentRecord[] } | null> {
+	const reply = await call(
+		token,
+		`/Departments/${departmentId}/Records${before ? `?before=${before}` : ''}`,
+		{},
+		20_000
+	);
+	if (reply?.status !== 200) return null;
+
+	return {
+		records: list(reply.body.records) as unknown as DepartmentRecord[],
+		appeals: list(reply.body.appeals) as unknown as DepartmentRecord[]
+	};
 }
