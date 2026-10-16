@@ -109,7 +109,7 @@ export async function getInactivity(
 	const members =
 		ledger.get(ledgerKey(guildId, token)) ??
 		(await ledger.dedupe(`inactivity:${ledgerKey(guildId, token)}`, async () => {
-			const reply = await call(token, `/${guildId}/GetInactivityPoints`);
+			const reply = await call(token, `/${guildId}/GetInactivityPoints`, {}, 20_000);
 			if (reply?.status !== 200) return ledger.stale(ledgerKey(guildId, token)) ?? null;
 
 			const value = list(reply.body.members)
