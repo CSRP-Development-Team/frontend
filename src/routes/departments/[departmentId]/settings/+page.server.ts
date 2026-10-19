@@ -31,6 +31,10 @@ function number(value: unknown): number {
 	return Number.isFinite(parsed) ? Math.round(parsed) : 0;
 }
 
+function optional(value: unknown): number | null {
+	return value === null || value === undefined || value === '' ? null : Math.max(0, number(value));
+}
+
 function list(value: unknown): Record<string, unknown>[] {
 	return Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
 }
@@ -71,7 +75,10 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 		ranks: list(input.ranks).map((rank) => ({
 			id: string(rank.id),
 			name: string(rank.name),
-			role_id: string(rank.role_id)
+			role_id: string(rank.role_id),
+			quota: optional(rank.quota),
+			host_quota: optional(rank.host_quota),
+			attend_quota: optional(rank.attend_quota)
 		})),
 		access_roles: list(input.access_roles).map((entry) => ({
 			id: string(entry.id),

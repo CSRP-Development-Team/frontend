@@ -11,7 +11,7 @@
 	import SaveBar from '$lib/components/settings/SaveBar.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
 	import Switch from '$lib/components/Switch.svelte';
-	import { weekdays } from '$lib/departments';
+	import { weekdays, type DepartmentRank } from '$lib/departments';
 	import { editable } from '$lib/settingsForm.svelte';
 	import type { PageData } from './$types';
 
@@ -23,7 +23,17 @@
 	const catalog = $derived(Object.entries(data.catalog));
 
 	function addRank() {
-		form.value.ranks = [...form.value.ranks, { id: crypto.randomUUID(), name: '', role_id: '' }];
+		form.value.ranks = [
+			...form.value.ranks,
+			{
+				id: crypto.randomUUID(),
+				name: '',
+				role_id: '',
+				quota: null,
+				host_quota: null,
+				attend_quota: null
+			}
+		];
 	}
 
 	function moveRank(index: number, by: number) {
@@ -32,6 +42,15 @@
 		ranks.splice(index + by, 0, rank);
 		form.value.ranks = ranks;
 	}
+
+	function ownQuotas(rank: DepartmentRank, on: boolean) {
+		rank.quota = on ? form.value.shifts.quota : null;
+		rank.host_quota = on ? form.value.deployments.host_quota : null;
+		rank.attend_quota = on ? form.value.deployments.attend_quota : null;
+	}
+
+	const hasOwn = (rank: DepartmentRank) =>
+		rank.quota !== null || rank.host_quota !== null || rank.attend_quota !== null;
 
 	function addAccessRole() {
 		form.value.access_roles = [
@@ -176,6 +195,65 @@
 								>
 									<Trash2 class="h-4 w-4" />
 								</button>
+							</div>
+
+							<div class="w-full pl-9">
+								<label class="flex cursor-pointer items-center gap-3">
+									<Switch
+										checked={hasOwn(rank)}
+										onchange={(on: boolean) => ownQuotas(rank, on)}
+										label="Own quotas for {rank.name || 'this rank'}"
+									/>
+									<span class="text-sm text-muted">
+										{hasOwn(rank)
+											? 'Own quotas for this rank. 0 exempts it.'
+											: 'Uses the department quotas'}
+									</span>
+								</label>
+								{#if hasOwn(rank)}
+									<div class="mt-3 grid gap-3 sm:grid-cols-3">
+										<div>
+											<span class="text-xs text-muted">Shift time</span>
+											<div class="mt-1">
+												<Duration
+													bind:seconds={() => rank.quota ?? 0, (next) => (rank.quota = next)}
+													units={['minutes', 'hours']}
+													label="Shift time quota for {rank.name || 'this rank'}"
+												/>
+											</div>
+										</div>
+										<div>
+											<span class="text-xs text-muted">Deployments hosted</span>
+											<div class="mt-1">
+												<Input
+													type="number"
+													bind:value={
+														() => rank.host_quota ?? 0,
+														(next) => (rank.host_quota = Math.max(0, Number(next) || 0))
+													}
+													min={0}
+													max={50}
+													label="Hosting quota for {rank.name || 'this rank'}"
+												/>
+											</div>
+										</div>
+										<div>
+											<span class="text-xs text-muted">Deployments attended</span>
+											<div class="mt-1">
+												<Input
+													type="number"
+													bind:value={
+														() => rank.attend_quota ?? 0,
+														(next) => (rank.attend_quota = Math.max(0, Number(next) || 0))
+													}
+													min={0}
+													max={50}
+													label="Attendance quota for {rank.name || 'this rank'}"
+												/>
+											</div>
+										</div>
+									</div>
+								{/if}
 							</div>
 						</li>
 					{/each}

@@ -72,6 +72,10 @@ function strings(value: unknown): string[] {
 	return Array.isArray(value) ? value.filter((entry) => typeof entry === 'string') : [];
 }
 
+function optional(value: unknown): number | null {
+	return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : null;
+}
+
 function catalog(value: unknown): Record<string, string> {
 	const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
 	return Object.fromEntries(Object.entries(raw).map(([key, label]) => [key, string(label)]));
@@ -92,7 +96,10 @@ function readDepartment(raw: Record<string, unknown>): Department {
 		ranks: list(raw.ranks).map((rank): DepartmentRank => ({
 			id: string(rank.id),
 			name: string(rank.name),
-			role_id: string(rank.role_id)
+			role_id: string(rank.role_id),
+			quota: optional(rank.quota),
+			host_quota: optional(rank.host_quota),
+			attend_quota: optional(rank.attend_quota)
 		})),
 		accessRoles: list(raw.access_roles).map((entry): DepartmentAccessRole => ({
 			id: string(entry.id),
@@ -313,6 +320,7 @@ export async function getWeek(
 	quota: number;
 	hostQuota: number;
 	attendQuota: number;
+	byRank: boolean;
 	rows: WeekRow[];
 } | null> {
 	const reply = await call(token, `/Departments/${departmentId}/Week?offset=${offset}`, {}, 20_000);
@@ -324,6 +332,7 @@ export async function getWeek(
 		quota: Number(reply.body.quota) || 0,
 		hostQuota: Number(reply.body.host_quota) || 0,
 		attendQuota: Number(reply.body.attend_quota) || 0,
+		byRank: reply.body.by_rank === true,
 		rows: list(reply.body.rows) as unknown as WeekRow[]
 	};
 }

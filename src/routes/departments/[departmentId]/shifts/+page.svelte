@@ -25,15 +25,29 @@
 		!!(data.week.hostQuota || data.week.attendQuota) ||
 			data.week.rows.some((row) => row.hosted || row.attended)
 	);
-	const quotas = $derived(
-		[
+	const anyQuota = $derived(
+		!!(data.week.quota || data.week.hostQuota || data.week.attendQuota || data.week.byRank)
+	);
+	const quotas = $derived.by(() => {
+		const parts = [
 			data.week.quota ? duration(data.week.quota) : '',
 			data.week.hostQuota ? `${data.week.hostQuota} hosted` : '',
 			data.week.attendQuota ? `${data.week.attendQuota} attended` : ''
 		]
 			.filter(Boolean)
-			.join(', ')
-	);
+			.join(', ');
+		if (!data.week.byRank) return parts;
+		return parts ? `${parts}, some ranks differ` : 'by rank';
+	});
+
+	const owed = (row: WeekRow) =>
+		[
+			row.quota ? duration(row.quota) : '',
+			row.host_quota ? `${row.host_quota} hosted` : '',
+			row.attend_quota ? `${row.attend_quota} attended` : ''
+		]
+			.filter(Boolean)
+			.join(', ') || 'Exempt';
 
 	let viewing = $state<WeekRow | null>(null);
 	let history = $state<DepartmentShift[] | null>(null);
@@ -125,7 +139,7 @@
 		</a>
 	{/if}
 
-	{#if quotas}
+	{#if anyQuota}
 		<span class="ml-auto rounded-full border border-line bg-white/5 px-3 py-1 text-xs text-muted">
 			Quota {quotas}
 		</span>
@@ -180,8 +194,9 @@
 						<span class="w-20 text-right font-mono text-sm tabular-nums"
 							>{duration(row.seconds)}</span
 						>
-						{#if quotas}
+						{#if anyQuota}
 							<span
+								title={owed(row)}
 								class="w-16 shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold {row.met_quota
 									? 'bg-green-400/10 text-green-400'
 									: 'bg-red-400/10 text-red-400'}"

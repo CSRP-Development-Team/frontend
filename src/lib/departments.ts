@@ -2,6 +2,9 @@ export interface DepartmentRank {
 	id: string;
 	name: string;
 	role_id: string;
+	quota: number | null;
+	host_quota: number | null;
+	attend_quota: number | null;
 }
 
 export interface DepartmentAccessRole {
@@ -138,6 +141,9 @@ export interface WeekRow {
 	hosted: number;
 	can_host: boolean;
 	attended: number;
+	quota: number;
+	host_quota: number;
+	attend_quota: number;
 	met_quota: boolean;
 	on_duty: boolean;
 }
