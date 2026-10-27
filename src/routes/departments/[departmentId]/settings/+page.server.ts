@@ -4,6 +4,7 @@ import type {
 	DepartmentDetails,
 	DepartmentRank,
 	DeploymentSettings,
+	LoaSettings,
 	RecordSettings,
 	ShiftSettings
 } from '$lib/departments';
@@ -24,6 +25,7 @@ export interface DepartmentSettings {
 	shifts: ShiftSettings;
 	records: RecordSettings;
 	deployments: DeploymentSettings;
+	loas: LoaSettings;
 }
 
 function number(value: unknown): number {
@@ -64,6 +66,8 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 		input.deployments && typeof input.deployments === 'object'
 			? (input.deployments as Record<string, unknown>)
 			: {};
+	const loas =
+		input.loas && typeof input.loas === 'object' ? (input.loas as Record<string, unknown>) : {};
 
 	return {
 		details: {
@@ -124,13 +128,20 @@ function read(input: Record<string, unknown>): DepartmentSettings {
 			request_channel: string(deployments.request_channel),
 			request_ping_role: string(deployments.request_ping_role),
 			request_cooldown: number(deployments.request_cooldown)
+		},
+		loas: {
+			enabled: loas.enabled === true,
+			channel: string(loas.channel),
+			ping_role: string(loas.ping_role),
+			role: string(loas.role),
+			max_days: number(loas.max_days)
 		}
 	};
 }
 
 export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	const token = requireToken(locals, url);
-	const { department, shifts, records, deployments } = await parent();
+	const { department, shifts, records, deployments, loas } = await parent();
 	if (!department.permissions.includes('settings.manage')) {
 		error(403, "You cannot change this department's settings.");
 	}
@@ -157,7 +168,8 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 			access_roles: department.accessRoles,
 			shifts,
 			records,
-			deployments
+			deployments,
+			loas
 		} satisfies DepartmentSettings
 	};
 };

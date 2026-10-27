@@ -146,6 +146,7 @@ export interface WeekRow {
 	attend_quota: number;
 	met_quota: boolean;
 	on_duty: boolean;
+	on_leave: boolean;
 }
 
 export interface DepartmentMember {
@@ -242,6 +243,14 @@ export interface DeploymentSettings {
 	request_channel: string;
 	request_ping_role: string;
 	request_cooldown: number;
+}
+
+export interface LoaSettings {
+	enabled: boolean;
+	channel: string;
+	ping_role: string;
+	role: string;
+	max_days: number;
 }
 
 export interface DeploymentPerson {

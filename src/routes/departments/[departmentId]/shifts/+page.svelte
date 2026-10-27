@@ -194,7 +194,14 @@
 						<span class="w-20 text-right font-mono text-sm tabular-nums"
 							>{duration(row.seconds)}</span
 						>
-						{#if anyQuota}
+						{#if anyQuota && row.on_leave}
+							<span
+								title="On leave this week, so no quota is owed"
+								class="w-16 shrink-0 rounded-full bg-sky-400/10 px-2 py-0.5 text-center text-[11px] font-semibold text-sky-300"
+							>
+								On leave
+							</span>
+						{:else if anyQuota}
 							<span
 								title={owed(row)}
 								class="w-16 shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold {row.met_quota

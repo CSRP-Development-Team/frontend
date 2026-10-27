@@ -726,6 +726,73 @@
 				</div>
 			</div>
 		</Card>
+
+		<Card
+			title="Leave of absence"
+			description="Members ask for leave with >loa or /loa request in the department server. Members with the leave permission answer it with the buttons on the request."
+		>
+			<div class="grid gap-5 px-6 py-5 sm:grid-cols-2">
+				<label class="flex cursor-pointer items-center gap-3 sm:col-span-2">
+					<Switch bind:checked={form.value.loas.enabled} label="Leave requests" />
+					<span class="text-sm text-muted">
+						Turn on leave requests. Members on leave owe no quota for that week.
+					</span>
+				</label>
+				<div>
+					<span class="text-sm text-muted">Request channel</span>
+					<div class="mt-2">
+						<Select
+							options={channelOptions}
+							bind:value={form.value.loas.channel}
+							placeholder="Pick a channel"
+							clearable
+							label="Leave request channel"
+						/>
+					</div>
+					<p class="mt-1 text-xs text-muted">Requests are posted here to be answered.</p>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Role to ping for requests</span>
+					<div class="mt-2">
+						<RoleSelect
+							roles={data.roles}
+							selected={form.value.loas.ping_role ? [form.value.loas.ping_role] : []}
+							onchange={(selected) => (form.value.loas.ping_role = selected[0] ?? '')}
+							single
+							placeholder="No ping"
+							label="Leave request ping role"
+						/>
+					</div>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Leave role</span>
+					<div class="mt-2">
+						<RoleSelect
+							roles={data.roles}
+							selected={form.value.loas.role ? [form.value.loas.role] : []}
+							onchange={(selected) => (form.value.loas.role = selected[0] ?? '')}
+							single
+							placeholder="No role"
+							label="Leave role"
+						/>
+					</div>
+					<p class="mt-1 text-xs text-muted">Given while a member is on leave.</p>
+				</div>
+				<div>
+					<span class="text-sm text-muted">Longest leave</span>
+					<div class="mt-2">
+						<Input
+							type="number"
+							bind:value={form.value.loas.max_days}
+							min={1}
+							max={365}
+							suffix="days"
+							label="Longest leave"
+						/>
+					</div>
+				</div>
+			</div>
+		</Card>
 	{/if}
 </div>
 

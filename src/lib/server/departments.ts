@@ -10,6 +10,7 @@ import type {
 	DepartmentShift,
 	DeploymentCounts,
 	DeploymentSettings,
+	LoaSettings,
 	DutyState,
 	LinkableServer,
 	OnDuty,
@@ -48,6 +49,7 @@ export interface DepartmentOverview {
 	shifts: ShiftSettings;
 	records: RecordSettings;
 	deployments: DeploymentSettings;
+	loas: LoaSettings;
 }
 
 export interface DepartmentChannel {
@@ -236,7 +238,8 @@ export async function getOverview(
 			teams: strings(reply.body.teams),
 			shifts: reply.body.shifts as ShiftSettings,
 			records: reply.body.records as RecordSettings,
-			deployments: reply.body.deployments as DeploymentSettings
+			deployments: reply.body.deployments as DeploymentSettings,
+			loas: reply.body.loas as LoaSettings
 		},
 		message: ''
 	};
@@ -265,6 +268,7 @@ export async function saveDepartmentSettings(
 		shifts: ShiftSettings;
 		records: RecordSettings;
 		deployments: DeploymentSettings;
+		loas: LoaSettings;
 	}
 ): Promise<string | null> {
 	const reply = await call(token, `/Departments/${departmentId}/Settings`, {
