@@ -5,6 +5,7 @@
 	import { slide } from 'svelte/transition';
 	import { enhance } from '$app/forms';
 	import Markdown from '$lib/components/Markdown.svelte';
+	import Modal from '$lib/components/Modal.svelte';
 	import Switch from '$lib/components/Switch.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
 	import {
@@ -56,6 +57,7 @@
 	let comment = $state('');
 	let preset = $state('');
 	let working = $state(false);
+	let confirming = $state(false);
 
 	function avatarUrl(discordID: string, hash: string): string {
 		return hash
@@ -123,37 +125,15 @@
 
 		<span class="shrink-0 text-xs font-semibold {tint}">{status}</span>
 
-		<form
-			method="POST"
-			action="?/deleteResponse"
-			use:enhance={() => {
-				working = true;
-
-				return async ({ result }) => {
-					working = false;
-
-					if (result.type === 'failure') {
-						toast(String(result.data?.message ?? 'Could not delete that response.'), 'error');
-						return;
-					}
-
-					toast('Response deleted.', 'success');
-					onchanged();
-				};
-			}}
-			class="shrink-0"
+		<button
+			type="button"
+			onclick={() => (confirming = true)}
+			disabled={working}
+			aria-label="Delete response"
+			class="shrink-0 rounded-lg border border-line p-2.5 text-muted transition-colors hover:bg-white/5 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-60"
 		>
-			<input type="hidden" name="responseID" value={response.responseID} />
-
-			<button
-				type="submit"
-				disabled={working}
-				aria-label="Delete response"
-				class="rounded-lg border border-line p-2.5 text-muted transition-colors hover:bg-white/5 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-60"
-			>
-				<Trash2 class="h-4 w-4" />
-			</button>
-		</form>
+			<Trash2 class="h-4 w-4" />
+		</button>
 
 		<button
 			type="button"
@@ -418,3 +398,58 @@
 		</div>
 	{/if}
 </div>
+
+{#if confirming}
+	<Modal
+		title="Delete this response"
+		description="{response.username}'s response goes away for good, along with its decision, reason and comments."
+		width="max-w-md"
+		onclose={() => !working && (confirming = false)}
+	>
+		<p class="text-sm text-muted">
+			It also leaves the History tab. Nothing changes in Discord, and roles the applicant was given
+			stay where they are.
+		</p>
+
+		{#snippet footer()}
+			<button
+				type="button"
+				onclick={() => (confirming = false)}
+				disabled={working}
+				class="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-muted transition-colors hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:py-3"
+			>
+				Keep it
+			</button>
+
+			<form
+				method="POST"
+				action="?/deleteResponse"
+				use:enhance={() => {
+					working = true;
+
+					return async ({ result }) => {
+						working = false;
+
+						if (result.type === 'failure') {
+							toast(String(result.data?.message ?? 'Could not delete that response.'), 'error');
+							return;
+						}
+
+						confirming = false;
+						toast('Response deleted.', 'success');
+						onchanged();
+					};
+				}}
+			>
+				<input type="hidden" name="responseID" value={response.responseID} />
+				<button
+					type="submit"
+					disabled={working}
+					class="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:py-3"
+				>
+					{working ? 'Deleting...' : 'Delete response'}
+				</button>
+			</form>
+		{/snippet}
+	</Modal>
+{/if}

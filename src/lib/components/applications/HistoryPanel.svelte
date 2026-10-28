@@ -129,7 +129,9 @@
 <div class="flex flex-col gap-6">
 	<Card
 		title="History"
-		description="Past responses across every application you review, with the decision, the reason, who made it and the reviewers' comments."
+		description={applications.length > 1
+			? "Past responses across every application you review, with the decision, the reason, who made it and the reviewers' comments."
+			: "Past responses to this application, with the decision, the reason, who made it and the reviewers' comments."}
 	>
 		<div class="flex flex-wrap gap-3 border-b border-line px-6 py-5">
 			{#each stats as stat (stat.label)}
@@ -154,7 +156,9 @@
 			</div>
 
 			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-				<Select options={formOptions} bind:value={form} placeholder="Every application" />
+				{#if applications.length > 1}
+					<Select options={formOptions} bind:value={form} placeholder="Every application" />
+				{/if}
 				<Select options={statuses} bind:value={status} placeholder="Decided" />
 				<Select options={reviewerOptions} bind:value={reviewer} placeholder="Any reviewer" />
 				<Select options={sorts} bind:value={sort} placeholder="Latest decision" />

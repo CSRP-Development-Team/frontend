@@ -13,6 +13,7 @@
 	import { guildData } from '$lib/dashboardData.svelte';
 	import QuestionEditor from '$lib/components/applications/QuestionEditor.svelte';
 	import FormPreview from '$lib/components/applications/FormPreview.svelte';
+	import HistoryPanel from '$lib/components/applications/HistoryPanel.svelte';
 	import ResponsesPanel from '$lib/components/applications/ResponsesPanel.svelte';
 	import MessageEditor from '$lib/components/discord/MessageEditor.svelte';
 	import Callout from '$lib/components/settings/Callout.svelte';
@@ -57,7 +58,8 @@
 	const tabs = [
 		{ value: 'questions', label: 'Questions' },
 		{ value: 'settings', label: 'Settings' },
-		{ value: 'responses', label: 'Responses' }
+		{ value: 'responses', label: 'Responses' },
+		{ value: 'history', label: 'History' }
 	];
 
 	const shell =
@@ -888,6 +890,22 @@
 					</div>
 				</Card>
 			</div>
+		</div>
+	{:else if tab === 'history'}
+		<div class="mt-6">
+			{#await data.responses}
+				<div class="skeleton h-40 rounded-xl bg-white/8"></div>
+			{:then responses}
+				{#if responses}
+					<HistoryPanel applications={[form.value]} {responses} />
+				{:else}
+					<p
+						class="rounded-xl border border-line bg-surface px-6 py-10 text-center text-sm text-muted"
+					>
+						The history is unavailable right now, try again shortly.
+					</p>
+				{/if}
+			{/await}
 		</div>
 	{:else}
 		<div class="mt-6 flex flex-col gap-6">
