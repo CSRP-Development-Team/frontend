@@ -395,7 +395,8 @@ export function readResponse(raw: Record<string, unknown>): ApplicationResponse 
 					avatar: text(reviewer.avatar),
 					discordID: text(reviewer.discordID)
 				}
-			: null
+			: null,
+		reviewedAt: num(raw.reviewedAt)
 	};
 }
 
@@ -481,6 +482,16 @@ export async function getResponses(
 	applicationId: string
 ): Promise<ApplicationResponse[] | null> {
 	const reply = await call(token, `/${guildId}/${applicationId}/GetAllResponses`);
+	if (!reply?.ok) return null;
+
+	return list(reply.body.responses).map(readResponse);
+}
+
+export async function getHistory(
+	token: string,
+	guildId: string
+): Promise<ApplicationResponse[] | null> {
+	const reply = await call(token, `/${guildId}/ApplicationHistory`);
 	if (!reply?.ok) return null;
 
 	return list(reply.body.responses).map(readResponse);

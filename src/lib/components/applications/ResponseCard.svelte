@@ -24,7 +24,8 @@
 		expanded,
 		ontoggle,
 		onchanged,
-		live = null
+		live = null,
+		source = ''
 	}: {
 		response: ApplicationResponse;
 		application: ApplicationForm;
@@ -32,6 +33,7 @@
 		ontoggle: () => void;
 		onchanged: () => void;
 		live?: LivePlayer | null;
+		source?: string;
 	} = $props();
 
 	const shell =
@@ -98,6 +100,14 @@
 				</span>
 			</span>
 		</button>
+
+		{#if source}
+			<span
+				class="max-w-48 shrink-0 truncate rounded-full border border-line px-2.5 py-1 text-xs text-muted"
+			>
+				{source}
+			</span>
+		{/if}
 
 		{#if response.staged}
 			<span class="shrink-0 rounded-full border border-line px-2.5 py-1 text-xs text-muted">
@@ -210,15 +220,45 @@
 				{/each}
 			</div>
 
-			{#if response.reason}
+			{#if !pending}
 				<div class="rounded-lg border border-line bg-white/2 p-3">
-					<p class="text-sm font-medium">Review reason</p>
-					<div class="mt-1">
-						<Markdown source={response.reason} compact />
+					<div class="flex items-center gap-3">
+						{#if response.reviewedBy}
+							<img
+								src={avatarUrl(response.reviewedBy.discordID, response.reviewedBy.avatar)}
+								alt=""
+								onerror={(event) => {
+									const image = event.currentTarget as HTMLImageElement;
+									const fallback = defaultAvatar(response.reviewedBy?.discordID ?? '');
+									if (image.src !== fallback) image.src = fallback;
+								}}
+								class="h-7 w-7 shrink-0 rounded-full"
+							/>
+						{/if}
+
+						<div class="min-w-0 flex-1">
+							<p class="text-sm font-medium">
+								<span class={tint}>{status}</span>{response.reviewedBy
+									? ` by ${response.reviewedBy.username}`
+									: ''}
+							</p>
+							<p class="truncate text-xs text-muted">
+								{response.reviewedBy
+									? `${response.reviewedBy.discordID} - `
+									: ''}{response.reviewedAt
+									? exactTime(response.reviewedAt)
+									: 'Time not recorded'}{response.staged ? ' - not sent yet' : ''}
+							</p>
+						</div>
 					</div>
-					{#if response.reviewedBy}
-						<p class="mt-2 text-xs text-muted">Reviewed by {response.reviewedBy.username}</p>
-					{/if}
+
+					<div class="mt-3">
+						{#if response.reason}
+							<Markdown source={response.reason} compact />
+						{:else}
+							<p class="text-sm text-muted">No reason was given.</p>
+						{/if}
+					</div>
 				</div>
 			{/if}
 

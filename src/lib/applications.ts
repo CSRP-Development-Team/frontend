@@ -505,6 +505,7 @@ export interface ApplicationResponse {
 	roblox: RobloxData | null;
 	comments: Comment[];
 	reviewedBy: { username: string; avatar: string; discordID: string } | null;
+	reviewedAt: number;
 }
 
 export const titleLimit = 100;

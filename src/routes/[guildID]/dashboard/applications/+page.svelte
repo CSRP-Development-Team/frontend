@@ -12,6 +12,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Markdown from '$lib/components/Markdown.svelte';
+	import HistoryPanel from '$lib/components/applications/HistoryPanel.svelte';
 	import Field from '$lib/components/settings/Field.svelte';
 	import Input from '$lib/components/settings/Input.svelte';
 	import PageHeader from '$lib/components/settings/PageHeader.svelte';
@@ -37,6 +38,12 @@
 		};
 	});
 
+	const tabs = [
+		{ value: 'forms', label: 'Applications' },
+		{ value: 'history', label: 'History' }
+	];
+
+	let tab = $state('forms');
 	let query = $state('');
 	let status = $state('');
 	let creating = $state(false);
@@ -95,193 +102,231 @@
 		description="Build the forms people apply through, then share the link and review what comes in."
 	/>
 
-	<div class="flex flex-col gap-3 sm:flex-row">
-		<div
-			class="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-white/5 px-3"
-		>
-			<Search class="h-4 w-4 shrink-0 text-muted" />
-			<input
-				bind:value={query}
-				placeholder="Search applications"
-				aria-label="Search applications"
-				class="w-full border-0 bg-transparent px-0 py-2 text-sm placeholder:text-muted focus:ring-0 pointer-coarse:py-3"
-			/>
-		</div>
-
-		<div class="shrink-0 sm:w-56">
-			<Select options={statuses} bind:value={status} placeholder="All applications" />
-		</div>
-
-		<button
-			type="button"
-			onclick={startCreating}
-			class="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 pointer-coarse:py-3"
-		>
-			<Plus class="h-4 w-4" />
-			New application
-		</button>
+	<div
+		class="no-scrollbar flex gap-1 self-start overflow-x-auto rounded-xl border border-line bg-surface p-1"
+	>
+		{#each tabs as entry (entry.value)}
+			<button
+				type="button"
+				onclick={() => (tab = entry.value)}
+				aria-current={tab === entry.value}
+				class="flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors pointer-coarse:py-3 {tab ===
+				entry.value
+					? 'bg-white text-bg'
+					: 'text-muted hover:bg-white/5 hover:text-white'}"
+			>
+				{entry.label}
+			</button>
+		{/each}
 	</div>
 
-	{#if !data.applications.length}
-		<div class="rounded-xl border border-line bg-surface p-10 text-center">
-			<span
-				class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-white/5"
+	{#if tab === 'history'}
+		{#await data.history}
+			<div class="flex flex-col gap-3">
+				{#each Array.from({ length: 4 }, (_, index) => index) as index (index)}
+					<div class="skeleton h-16 rounded-xl border border-line bg-surface"></div>
+				{/each}
+			</div>
+		{:then responses}
+			{#if responses}
+				<HistoryPanel applications={data.applications} {responses} />
+			{:else}
+				<p
+					class="rounded-xl border border-line bg-surface px-6 py-10 text-center text-sm text-muted"
+				>
+					The history is unavailable right now, try again shortly.
+				</p>
+			{/if}
+		{/await}
+	{:else}
+		<div class="flex flex-col gap-3 sm:flex-row">
+			<div
+				class="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-white/5 px-3"
 			>
-				<ClipboardList class="h-5 w-5 text-muted" />
-			</span>
+				<Search class="h-4 w-4 shrink-0 text-muted" />
+				<input
+					bind:value={query}
+					placeholder="Search applications"
+					aria-label="Search applications"
+					class="w-full border-0 bg-transparent px-0 py-2 text-sm placeholder:text-muted focus:ring-0 pointer-coarse:py-3"
+				/>
+			</div>
 
-			<h2 class="mt-4 text-xl font-semibold">No applications yet</h2>
-			<p class="mx-auto mt-2 max-w-md text-muted">
-				An application is a form your members fill in, for staff openings, ban appeals or anything
-				else you want to ask about. Build one here, share its link, and every response lands in your
-				dashboard for review.
-			</p>
+			<div class="shrink-0 sm:w-56">
+				<Select options={statuses} bind:value={status} placeholder="All applications" />
+			</div>
 
 			<button
 				type="button"
 				onclick={startCreating}
-				class="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 pointer-coarse:py-3"
+				class="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 pointer-coarse:py-3"
 			>
 				<Plus class="h-4 w-4" />
 				New application
 			</button>
 		</div>
-	{:else if !filtered.length}
-		<p class="rounded-xl border border-line bg-surface px-6 py-10 text-center text-sm text-muted">
-			No applications match that search.
-		</p>
-	{:else}
-		<div class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-			{#each filtered as form (form.id)}
-				{@const count = counts[form.id]}
-				<article
-					class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-white/20"
+
+		{#if !data.applications.length}
+			<div class="rounded-xl border border-line bg-surface p-10 text-center">
+				<span
+					class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-white/5"
 				>
-					<div class="h-1" style="background: {tint(form.themeColor, 0.9)}"></div>
+					<ClipboardList class="h-5 w-5 text-muted" />
+				</span>
 
-					<div class="flex flex-1 flex-col p-5">
-						<div class="flex items-start gap-3">
-							<h2 class="min-w-0 flex-1 truncate font-semibold">{form.title || 'Untitled'}</h2>
+				<h2 class="mt-4 text-xl font-semibold">No applications yet</h2>
+				<p class="mx-auto mt-2 max-w-md text-muted">
+					An application is a form your members fill in, for staff openings, ban appeals or anything
+					else you want to ask about. Build one here, share its link, and every response lands in
+					your dashboard for review.
+				</p>
 
-							{#if form.acceptingResponses}
-								<span
-									class="shrink-0 rounded-full border border-green-500/40 bg-green-500/15 px-2 py-0.5 text-[11px] font-semibold text-green-400"
-								>
-									Accepting
-								</span>
-							{:else}
-								<span
-									class="shrink-0 rounded-full border border-line bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-muted"
-								>
-									Closed
-								</span>
-							{/if}
-						</div>
+				<button
+					type="button"
+					onclick={startCreating}
+					class="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 pointer-coarse:py-3"
+				>
+					<Plus class="h-4 w-4" />
+					New application
+				</button>
+			</div>
+		{:else if !filtered.length}
+			<p class="rounded-xl border border-line bg-surface px-6 py-10 text-center text-sm text-muted">
+				No applications match that search.
+			</p>
+		{:else}
+			<div class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+				{#each filtered as form (form.id)}
+					{@const count = counts[form.id]}
+					<article
+						class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-white/20"
+					>
+						<div class="h-1" style="background: {tint(form.themeColor, 0.9)}"></div>
 
-						{#if form.description}
-							<div class="relative mt-2 max-h-16 overflow-hidden">
-								<Markdown source={form.description} compact />
-								<div
-									class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-surface to-transparent"
-								></div>
+						<div class="flex flex-1 flex-col p-5">
+							<div class="flex items-start gap-3">
+								<h2 class="min-w-0 flex-1 truncate font-semibold">{form.title || 'Untitled'}</h2>
+
+								{#if form.acceptingResponses}
+									<span
+										class="shrink-0 rounded-full border border-green-500/40 bg-green-500/15 px-2 py-0.5 text-[11px] font-semibold text-green-400"
+									>
+										Accepting
+									</span>
+								{:else}
+									<span
+										class="shrink-0 rounded-full border border-line bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-muted"
+									>
+										Closed
+									</span>
+								{/if}
 							</div>
-						{:else}
-							<p class="mt-2 text-sm text-muted">No description yet.</p>
-						{/if}
 
-						<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-							{#if count}
-								<span class={count.pending ? 'font-semibold text-yellow-400' : ''}>
-									{count.pending} pending
-								</span>
+							{#if form.description}
+								<div class="relative mt-2 max-h-16 overflow-hidden">
+									<Markdown source={form.description} compact />
+									<div
+										class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-surface to-transparent"
+									></div>
+								</div>
 							{:else}
-								<span class="skeleton h-3 w-20 rounded bg-white/10"></span>
+								<p class="mt-2 text-sm text-muted">No description yet.</p>
 							{/if}
 
-							{#if count?.latest}
-								<span>Last response {relativeTime(count.latest)}</span>
-							{/if}
-						</div>
+							<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+								{#if count}
+									<span class={count.pending ? 'font-semibold text-yellow-400' : ''}>
+										{count.pending} pending
+									</span>
+								{:else}
+									<span class="skeleton h-3 w-20 rounded bg-white/10"></span>
+								{/if}
 
-						<div class="mt-5 flex flex-wrap items-stretch gap-2">
-							<a
-								href={builder(form)}
-								class="min-w-24 flex-1 rounded-lg border border-line bg-white/5 px-3 py-2 text-center text-sm font-semibold transition-colors hover:bg-white/10 pointer-coarse:py-3"
-							>
-								Open builder
-							</a>
+								{#if count?.latest}
+									<span>Last response {relativeTime(count.latest)}</span>
+								{/if}
+							</div>
 
-							<div class="flex shrink-0 items-stretch gap-2">
-								<button
-									type="button"
-									onclick={() => copyLink(form)}
-									aria-label="Copy the public link"
-									title="Copy the public link"
-									class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white/5 text-muted transition-colors hover:bg-white/10 hover:text-white pointer-coarse:h-11 pointer-coarse:w-11"
-								>
-									<Link class="h-4 w-4" />
-								</button>
-
+							<div class="mt-5 flex flex-wrap items-stretch gap-2">
 								<a
-									href={publicPath(form)}
-									target="_blank"
-									rel="noreferrer noopener"
-									aria-label="Open the public link"
-									title="Open the public link"
-									class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white/5 text-muted transition-colors hover:bg-white/10 hover:text-white pointer-coarse:h-11 pointer-coarse:w-11"
+									href={builder(form)}
+									class="min-w-24 flex-1 rounded-lg border border-line bg-white/5 px-3 py-2 text-center text-sm font-semibold transition-colors hover:bg-white/10 pointer-coarse:py-3"
 								>
-									<ExternalLink class="h-4 w-4" />
+									Open builder
 								</a>
 
-								<form
-									class="flex"
-									method="POST"
-									action="?/duplicate"
-									use:enhance={() => {
-										busy = true;
-
-										return async ({ result, update }) => {
-											busy = false;
-
-											if (result.type === 'failure') {
-												toast(
-													String(result.data?.message ?? 'Could not copy that application.'),
-													'error'
-												);
-												return;
-											}
-
-											await update();
-										};
-									}}
-								>
-									<input type="hidden" name="id" value={form.id} />
+								<div class="flex shrink-0 items-stretch gap-2">
 									<button
-										type="submit"
-										disabled={busy}
-										aria-label="Duplicate this application"
-										title="Duplicate this application"
-										class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white/5 text-muted transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:w-11"
+										type="button"
+										onclick={() => copyLink(form)}
+										aria-label="Copy the public link"
+										title="Copy the public link"
+										class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white/5 text-muted transition-colors hover:bg-white/10 hover:text-white pointer-coarse:h-11 pointer-coarse:w-11"
 									>
-										<CopyPlus class="h-4 w-4" />
+										<Link class="h-4 w-4" />
 									</button>
-								</form>
 
-								<button
-									type="button"
-									onclick={() => (removing = form)}
-									aria-label="Delete this application"
-									title="Delete this application"
-									class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white/5 text-muted transition-colors hover:bg-red-500/10 hover:text-red-400 pointer-coarse:h-11 pointer-coarse:w-11"
-								>
-									<Trash2 class="h-4 w-4" />
-								</button>
+									<a
+										href={publicPath(form)}
+										target="_blank"
+										rel="noreferrer noopener"
+										aria-label="Open the public link"
+										title="Open the public link"
+										class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white/5 text-muted transition-colors hover:bg-white/10 hover:text-white pointer-coarse:h-11 pointer-coarse:w-11"
+									>
+										<ExternalLink class="h-4 w-4" />
+									</a>
+
+									<form
+										class="flex"
+										method="POST"
+										action="?/duplicate"
+										use:enhance={() => {
+											busy = true;
+
+											return async ({ result, update }) => {
+												busy = false;
+
+												if (result.type === 'failure') {
+													toast(
+														String(result.data?.message ?? 'Could not copy that application.'),
+														'error'
+													);
+													return;
+												}
+
+												await update();
+											};
+										}}
+									>
+										<input type="hidden" name="id" value={form.id} />
+										<button
+											type="submit"
+											disabled={busy}
+											aria-label="Duplicate this application"
+											title="Duplicate this application"
+											class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white/5 text-muted transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:w-11"
+										>
+											<CopyPlus class="h-4 w-4" />
+										</button>
+									</form>
+
+									<button
+										type="button"
+										onclick={() => (removing = form)}
+										aria-label="Delete this application"
+										title="Delete this application"
+										class="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white/5 text-muted transition-colors hover:bg-red-500/10 hover:text-red-400 pointer-coarse:h-11 pointer-coarse:w-11"
+									>
+										<Trash2 class="h-4 w-4" />
+									</button>
+								</div>
 							</div>
 						</div>
-					</div>
-				</article>
-			{/each}
-		</div>
+					</article>
+				{/each}
+			</div>
+		{/if}
 	{/if}
 </div>
 
