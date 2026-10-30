@@ -3,6 +3,7 @@
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import Card from '$lib/components/settings/Card.svelte';
 	import Pager from '$lib/components/Pager.svelte';
+	import Select from '$lib/components/settings/Select.svelte';
 	import { defaultAvatar, duration, exactTime, pageSlice } from '$lib/staff';
 	import type { ResolvedPathname } from '$app/types';
 	import type { PageData } from './$types';
@@ -17,9 +18,25 @@
 	const perPage = 15;
 	let page = $state(1);
 
-	const shown = $derived(pageSlice(wave.rankings, page, perPage));
+	let kind = $state('');
+
+	const types = $derived(Object.keys(wave.byType));
+	const typeOptions = $derived([
+		{ value: '', label: 'Every shift type' },
+		...types.map((name) => ({ value: name, label: name }))
+	]);
+
+	const filtered = $derived(!!kind && kind in wave.byType);
+	const rankings = $derived(filtered ? wave.byType[kind] : wave.rankings);
+
+	const shown = $derived(pageSlice(rankings, page, perPage));
 
 	const met = $derived(wave.rankings.filter((entry) => entry.metQuota).length);
+
+	$effect(() => {
+		void kind;
+		page = 1;
+	});
 
 	function medal(rank: number): string {
 		return rank === 1 ? 'text-yellow-400' : rank === 2 ? 'text-zinc-300' : 'text-amber-700';
@@ -75,11 +92,21 @@
 
 	<Card
 		title="Rankings"
-		description={open
-			? 'Live totals for the wave that is running. These are final once it closes.'
-			: 'Final totals for this wave, best first.'}
+		description={filtered
+			? `Time logged on ${kind} shifts only. Quotas count every shift type, so they are left out here.`
+			: open
+				? 'Live totals for the wave that is running. These are final once it closes.'
+				: 'Final totals for this wave, best first.'}
 	>
-		{#if wave.rankings.length}
+		{#snippet action()}
+			{#if types.length > 1}
+				<div class="w-full sm:w-56">
+					<Select options={typeOptions} bind:value={kind} placeholder="Every shift type" />
+				</div>
+			{/if}
+		{/snippet}
+
+		{#if rankings.length}
 			<div class="overflow-x-auto border-t border-line">
 				<table class="w-full min-w-3xl text-left text-sm">
 					<thead class="text-muted">
@@ -90,7 +117,9 @@
 							<th class="py-3 pr-4 font-medium">Shifts</th>
 							<th class="py-3 pr-4 font-medium">Average</th>
 							<th class="py-3 pr-4 font-medium">Moderations</th>
-							<th class="py-3 pr-6 font-medium">Quota</th>
+							{#if !filtered}
+								<th class="py-3 pr-6 font-medium">Quota</th>
+							{/if}
 						</tr>
 					</thead>
 
@@ -127,27 +156,31 @@
 								<td class="py-3 pr-4 text-muted">{duration(entry.average)}</td>
 								<td class="py-3 pr-4 text-muted">{entry.moderations}</td>
 
-								<td class="py-3 pr-6">
-									{#if !entry.quota}
-										<span class="text-muted">None set</span>
-									{:else if entry.metQuota}
-										<span class="text-green-400">Met {duration(entry.quota)}</span>
-									{:else}
-										<span class="text-yellow-400">
-											{duration(entry.quota - entry.seconds)} short
-										</span>
-									{/if}
-								</td>
+								{#if !filtered}
+									<td class="py-3 pr-6">
+										{#if !entry.quota}
+											<span class="text-muted">None set</span>
+										{:else if entry.metQuota}
+											<span class="text-green-400">Met {duration(entry.quota)}</span>
+										{:else}
+											<span class="text-yellow-400">
+												{duration(entry.quota - entry.seconds)} short
+											</span>
+										{/if}
+									</td>
+								{/if}
 							</tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
 
-			<Pager bind:page total={wave.rankings.length} {perPage} />
+			<Pager bind:page total={rankings.length} {perPage} />
 		{:else}
 			<p class="border-t border-line px-6 py-8 text-center text-sm text-muted">
-				Nobody logged a shift in this wave.
+				{filtered
+					? `Nobody logged a ${kind} shift in this wave.`
+					: 'Nobody logged a shift in this wave.'}
 			</p>
 		{/if}
 	</Card>

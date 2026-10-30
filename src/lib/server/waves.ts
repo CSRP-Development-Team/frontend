@@ -33,6 +33,7 @@ export interface WaveRanking {
 
 export interface WaveDetail extends WaveSummary {
 	rankings: WaveRanking[];
+	byType: Record<string, WaveRanking[]>;
 }
 
 export interface WaveList {
@@ -130,10 +131,18 @@ export async function getWave(
 	if (reply?.status !== 200) return null;
 
 	const rankings = list(reply.body.rankings).map(readRanking);
-	const unresolved = rankings.filter((entry) => !entry.avatarUrl).map((entry) => entry.userId);
+	const rawTypes = (reply.body.by_type ?? {}) as Record<string, unknown>;
+	const byType = Object.fromEntries(
+		Object.entries(rawTypes).map(([name, value]) => [name, list(value).map(readRanking)])
+	);
+
+	const everyone = [rankings, ...Object.values(byType)].flat();
+	const unresolved = [
+		...new Set(everyone.filter((entry) => !entry.avatarUrl).map((entry) => entry.userId))
+	];
 	const profiles = unresolved.length ? await getDiscordProfiles(token, unresolved) : new Map();
 
-	for (const entry of rankings) {
+	for (const entry of everyone) {
 		const profile = profiles.get(entry.userId);
 		if (!profile) continue;
 
@@ -143,7 +152,8 @@ export async function getWave(
 
 	return {
 		...readSummary(reply.body),
-		rankings
+		rankings,
+		byType
 	};
 }
 
