@@ -1,6 +1,12 @@
 import { error, fail } from '@sveltejs/kit';
 import { authorizeAction, authorizeGuild } from '$lib/server/dashboard';
-import { getInactivity, reinstateMember, terminateMember, voidPoint } from '$lib/server/inactivity';
+import {
+	addPoints,
+	getInactivity,
+	reinstateMember,
+	terminateMember,
+	voidPoint
+} from '$lib/server/inactivity';
 import { getSettings, group, num } from '$lib/server/settings';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -36,6 +42,27 @@ export const actions: Actions = {
 		if (message) return fail(502, { message });
 
 		return { voided: true };
+	},
+
+	add: async (event) => {
+		const { token, guild, limited } = await authorizeAction(event);
+		if (limited) return limited;
+
+		const form = await event.request.formData();
+		const userId = String(form.get('userId') ?? '');
+		const count = Math.trunc(Number(form.get('count') ?? 1));
+		const note = String(form.get('reason') ?? '').trim();
+
+		if (!/^\d+$/.test(userId))
+			return fail(400, { message: 'That member could not be read, try again.' });
+		if (!Number.isFinite(count) || count < 1 || count > 10)
+			return fail(400, { message: 'Add between 1 and 10 points at a time.' });
+		if (!note) return fail(400, { message: 'Give a reason for the points.' });
+
+		const message = await addPoints(token, guild.id, userId, count, note.slice(0, 300));
+		if (message) return fail(502, { message });
+
+		return { added: true };
 	},
 
 	terminate: async (event) => {

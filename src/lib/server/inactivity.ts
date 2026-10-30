@@ -14,6 +14,7 @@ export interface ActivityPoint {
 	voided: boolean;
 	voidedByUsername: string;
 	voidedAt: number;
+	addedByUsername: string;
 }
 
 export interface InactivityMember {
@@ -68,7 +69,8 @@ function readPoint(raw: Record<string, unknown>): ActivityPoint {
 		reason: string(raw.reason),
 		voided: raw.voided === true,
 		voidedByUsername: string(raw.voided_by_username),
-		voidedAt: number(raw.voided_at)
+		voidedAt: number(raw.voided_at),
+		addedByUsername: string(raw.added_by_username)
 	};
 }
 
@@ -162,6 +164,23 @@ export async function reinstateMember(
 	});
 	if (reply?.status !== 200)
 		return reason(reply, 'Could not reinstate that member, try again shortly.');
+
+	clearInactivity(guildId);
+	return null;
+}
+
+export async function addPoints(
+	token: string,
+	guildId: string,
+	userId: string,
+	count: number,
+	note: string
+): Promise<string | null> {
+	const reply = await call(token, `/${guildId}/AddInactivityPoints/${userId}`, {
+		method: 'POST',
+		body: JSON.stringify({ count, reason: note })
+	});
+	if (reply?.status !== 200) return reason(reply, 'Could not add those points, try again shortly.');
 
 	clearInactivity(guildId);
 	return null;
