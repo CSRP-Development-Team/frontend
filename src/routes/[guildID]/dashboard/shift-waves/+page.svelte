@@ -150,6 +150,9 @@
 					{data.current
 						? 'Pick a new end date and time for the wave that is running.'
 						: 'Pick when this wave should close and clear everyone’s shifts.'}
+					{#if data.timeFormat.zone}
+						Times are in your device's time zone, {data.timeFormat.zone}.
+					{/if}
 				</p>
 			</div>
 
